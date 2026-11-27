@@ -219,3 +219,109 @@
     .app-shell :is(.history-card,.statistics-player-card):hover { border-color:#997760; box-shadow:0 4px 18px #110a1044; }
   }
 }
+
+/* One control surface for the table, editors, ledgers and private tools. */
+@media screen {
+  .live-shortcuts { display:flex; gap:4px; margin:0 0 16px; padding:4px; background:linear-gradient(120deg,#2d252a,#201e21); border:1px solid #58464c; border-radius:14px; box-shadow:var(--club-shadow); }
+  .live-shortcuts button { min-width:0; flex:1; min-height:44px; display:flex; align-items:center; justify-content:center; gap:7px; padding:5px; color:#efddc7; background:transparent; border:0; border-radius:9px; font-weight:600; }
+  .live-shortcuts button + button { border-left:1px solid #d4aa812b; }
+  .live-shortcuts svg { width:17px; color:var(--club-brass); }
+  :is(#mesa-jugadores,#mesa-tapete,#mesa-actividad) { scroll-margin-block-start:80px; }
+  .app-shell :is(.search-box,.statistics-search,.money-input) { border:1px solid #665159; border-radius:11px; background:linear-gradient(150deg,#1a181c,#211d21); box-shadow:var(--inset); }
+  .app-shell :is(.search-box,.statistics-search) svg { color:#d9b78b; }
+  .app-shell :is(.search-box,.statistics-search) input { min-width:0; background:transparent; }
+  :is(.app-shell,.entry-screen) select:not([multiple]) { appearance:none; background-color:#231e23; color:#f7ebdf; padding-right:33px; background-image:linear-gradient(45deg,transparent 50%,#d9bb90 50%),linear-gradient(135deg,#d9bb90 50%,transparent 50%); background-position:calc(100% - 19px) center,calc(100% - 14px) center; background-size:5px 5px; background-repeat:no-repeat; }
+  :is(.app-shell,.entry-screen) select option { color:#fcf0e0; background:#29242a; }
+  :is(.app-shell,.entry-screen) :is(input,select,textarea):focus-visible,
+  .app-shell :is(.money-input,.search-box,.statistics-search):focus-within { border-color:#e1ba88; outline:2px solid #dbad7066; outline-offset:1px; }
+  :is(.app-shell,.entry-screen) :is(input[type=number],input[inputmode=numeric],input[inputmode=decimal]) { font-variant-numeric:tabular-nums; caret-color:#edc995; }
+  .app-shell .money-input { display:flex; align-items:center; gap:6px; overflow:hidden; }
+  .app-shell .money-input > span { color:#e5c291; font-weight:650; }
+  .app-shell .money-input input { background:transparent; border:none; box-shadow:none; outline-offset:-2px; }
+  .app-shell .participant-edit { display:inline-flex; align-items:center; justify-content:center; gap:7px; }
+  .app-shell .participant-edit svg,.app-shell .danger-text svg { width:15px; height:15px; }
+  .app-shell .card-menu[aria-expanded=true],.app-shell .mode-picker .selected { color:#f9e4cc; border-color:#b78d72; }
+  .app-shell .movement-list-title { border-bottom:1px solid var(--rim); padding-bottom:6px; }
+  .app-shell .movement-list > button:focus-visible { outline-offset:-2px; }
+  .app-shell .archive-tabs,.modal-card .quick-amounts { gap:5px; }
+  .app-shell .archive-tabs button[aria-pressed=true],.modal-card .quick-amounts button[aria-pressed=true] { background:var(--felt); border-color:#8ca893; box-shadow:inset 0 1px #c7dfb82b; }
+  .app-shell :is(.chip-bank,.sp-table-wrap) table { font-variant-numeric:tabular-nums; }
+  .app-shell :is(.chip-bank,.sp-table-wrap) thead { background:#342b2e; color:#f3d9b5; }
+  .app-shell :is(.chip-bank,.sp-table-wrap) tbody tr:nth-child(even) { background:#eadac507; }
+  .app-shell .sp-table-wrap tfoot { background:#283731; color:#e2f2df; }
+  .app-shell .modal-backdrop,.entry-screen .modal-backdrop { background:#08060bc7; }
+  :is(.app-shell,.entry-screen) .modal-card { --modal-accent:#d6b18a; border-top:2px solid var(--modal-accent); }
+  .app-shell [data-dialog=delete-game] .modal-card,.app-shell [data-dialog=close-warning] .modal-card { --modal-accent:#e19982; }
+  .app-shell [data-dialog=amount] .modal-card,.app-shell [data-dialog=transfers] .modal-card { --modal-accent:#a9c7ae; }
+  .modal-card :is(.mode-picker,.stake-bb-options) label:has(:focus-visible),.currency-picker label:has(:focus-visible) { outline:2px solid #f1c994; outline-offset:2px; }
+  .modal-card .mode-picker label { align-items:center; padding:11px 12px; border-radius:12px; }
+  .modal-card .mode-picker input,.modal-card .stake-bb-options input,.app-shell input[type=checkbox] { accent-color:#a7c8aa; }
+  .modal-card .mode-picker label.selected,.modal-card .stake-bb-options label.selected { border-color:#91ad93; background:var(--felt); }
+  .modal-card .currency-picker { border:0; margin:0; padding:0; min-width:0; }
+  .currency-picker legend { margin:0 0 7px; font-size:13px; }
+  .currency-picker > div { display:flex; border:1px solid #635055; background:#19161b; border-radius:10px; padding:3px; }
+  .modal-card .currency-picker label { position:relative; flex:1; display:grid; place-items:center; min-height:44px; color:#d5c5ba; cursor:pointer; }
+  .modal-card .currency-picker input { position:absolute; opacity:0; width:100%; height:100%; inset:0; margin:0; cursor:pointer; }
+  .currency-picker label:has(:checked) { background:linear-gradient(135deg,#e7d0ad,#d1ad83); color:#342923; border-radius:7px; }
+  .currency-picker label span { color:inherit; font-weight:700; }
+  .modal-card .blind-preview { border:1px solid #597364; border-radius:14px; padding:14px; background:var(--felt); }
+  .blind-preview dl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:0 0 8px; }
+  .blind-preview dl div + div { border-left:1px solid #d9c29a44; padding-left:12px; }
+  .blind-preview dt,.blind-preview small { color:#d0d7c8; font-size:12px; }
+  .blind-preview dd { margin:4px 0 0; color:#ffe3b9; font-variant-numeric:tabular-nums; font-size:clamp(16px,3vw,21px); font-weight:630; overflow-wrap:anywhere; }
+  .blind-preview small { display:block; }
+  .modal-card .connection-state,.modal-card .security-note { background:var(--felt); border-color:#637568; }
+  .bridge-guide { margin:12px 0 18px; background:#241e23; border:1px solid #54434b; border-radius:11px; padding:0 12px; }
+  .bridge-guide summary { min-height:44px; align-content:center; cursor:pointer; color:#eed5b3; }
+  .bridge-guide .setup-steps { margin-top:0; }
+  .modal-card :is(.danger,.danger-text),.history-delete { color:#ffd4cd; background:#4a252e; border:1px solid #a06565; }
+  .app-shell button:disabled,.entry-screen button:disabled { cursor:not-allowed; }
+  .app-shell .transfer-check,.app-shell .sp-choices label { min-height:44px; border:1px solid #68555a; padding:6px 11px; border-radius:10px; }
+  .app-shell .transfer-check:has(:checked),.app-shell .sp-choices label:has(:checked) { border-color:#87a48c; background:var(--felt); }
+  .app-shell .bank-alias input,.app-shell .custom-amount-label input { min-height:44px; padding-inline:10px; }
+  .app-shell .save-state.saving span,.app-shell .feature-loading::before { background:var(--club-brass); }
+  .app-shell .save-state.pending span { background:#f4ac8a; }
+  @media(max-width:700px) {
+    .live-shortcuts button { font-size:13px; }
+    .app-shell :is(.filters select,.history-filter input,.statistics-search input,.statistics-dates input,.bank-alias-actions button,.quick-amounts button,.chip-mode-picker button,.archive-tabs button) { min-height:44px; }
+    .modal-card .form-grid { gap:13px; }
+    .modal-card .form-grid input,.modal-card .form-grid select,.modal-card .form-grid textarea { scroll-margin-block:24px 84px; }
+    .modal-card .form-grid > button[type=submit]:last-child { position:sticky; bottom:0; z-index:1; min-height:48px; box-shadow:0 -3px 0 #2d222a,0 4px 14px #10080bcc; }
+  }
+}
+@keyframes control-breathe { 50% { opacity:.4; } }
+@media screen and (prefers-reduced-motion:no-preference) {
+  .app-shell .save-state.saving span,.app-shell .feature-loading::before,.modal-card button[aria-busy=true] { animation:control-breathe 1s ease-in-out 4; }
+  .modal-card :is(.mode-picker,.stake-bb-options,.currency-picker) label { transition:background-color 130ms,border-color 130ms; }
+  .modal-card .blind-preview dd,.app-shell .transfer-row.paid .transfer-check { animation:club-amount 160ms ease-out; }
+  @media(hover:hover) { .live-shortcuts button:hover { background:#46363d; } }
+}
+@media(forced-colors:active) { .currency-picker label:has(:checked) { outline:2px solid Highlight; } }
+@media print { .live-shortcuts { display:none; } }
+.club-confirm {
+  width:min(420px,calc(100vw - 28px)); max-height:88dvh; margin:auto; padding:22px;
+  color:#f8eedf; background:radial-gradient(ellipse at 95% 0%,#5b384566,transparent 72%),linear-gradient(135deg,#342a2e,#221e23);
+  border:1px solid #86655f; border-top:2px solid #d4af80; border-radius:20px;
+  box-shadow:inset 0 1px #edc9a52b,0 20px 70px #080509a8;
+}
+.club-confirm::backdrop { background:#09070cc4; }
+.club-confirm:has(.danger) { border-top-color:#df8d81; }
+.club-confirm h2 { margin:0 0 10px; font:500 26px/1.15 Georgia,serif; }
+.club-confirm p { margin:0 0 22px; color:#decfc7; line-height:1.5; }
+.confirm-actions { display:flex; flex-wrap:wrap; gap:8px; }
+.confirm-actions button { flex:1 1 112px; min-height:46px; border-radius:11px; }
+.confirm-actions .danger { background:linear-gradient(145deg,#933d4a,#66303c); color:#fff5ee; border:1px solid #ad6c72; }
+.club-confirm button:focus-visible { outline:2px solid #ffce9e; outline-offset:2px; }
+@media (max-width:540px) { .club-confirm { margin:auto auto max(12px, env(safe-area-inset-bottom)); } }
+@media (prefers-reduced-motion:no-preference) { .club-confirm[open] { animation:club-arrive 150ms ease-out; } }
+.edit-picker { margin:0; padding:0; border:0; min-width:0; }
+.edit-picker legend { margin-bottom:8px; font-size:13px; }
+.edit-picker > div { display:flex; padding:4px; gap:3px; background:#19171b; border:1px solid #5a4950; border-radius:12px; }
+.modal-card .edit-picker label { position:relative; min-width:0; flex:1; display:grid; place-items:center; margin:0; padding:2px; min-height:44px; border-radius:8px; font-size:13px; }
+.modal-card .edit-picker input { position:absolute; inset:0; width:100%; height:100%; min-height:0; margin:0; opacity:0; cursor:pointer; }
+.edit-picker label:has(:checked) { background:var(--felt); box-shadow:inset 0 0 0 1px #729583; color:#f1e5cc; }
+.edit-picker label:last-child:has(:checked) { background:#502b35; box-shadow:inset 0 0 0 1px #b06e70; }
+.edit-picker label:has(:focus-visible) { outline:2px solid #ffce9e; }
+@media screen {
+  .app-shell .modal-backdrop,.entry-screen .modal-backdrop { z-index:110; }
+}

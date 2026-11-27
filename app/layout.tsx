@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import ConfirmationProvider from "./ConfirmationProvider";
 import "./globals.css";
 import "./club.css";
 
@@ -15,5 +16,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="es"><body className="antialiased">{children}</body></html>;
+  return <html lang="es"><body className="antialiased"><ConfirmationProvider>{children}</ConfirmationProvider></body></html>;
 }

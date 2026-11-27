@@ -1,8 +1,10 @@
 "use client";
+import { useConfirmation } from "./ConfirmationProvider";
 import { useEffect, useState, type FormEvent } from "react";
 import "./admin-notes.css";
 type Note = { id: string; body: string; createdAt: string };
 export default function AdminNotes() {
+  const ask = useConfirmation();
   const [notes, setNotes] = useState<Note[]>([]);
   const [body, setBody] = useState("");
   const [loading, setLoading] = useState(true);
@@ -33,7 +35,7 @@ export default function AdminNotes() {
     finally { setBusy(false); }
   }
   async function remove(note: Note) {
-    if (busy || !window.confirm("¿Eliminar esta nota? Esta acción no se puede deshacer.")) return;
+    if (busy || !await ask("¿Eliminar esta nota? Esta acción no se puede deshacer.", "Eliminar nota", true)) return;
     setBusy(true); setError(""); setNotice("");
     try {
       const response = await fetch("/api/admin-notes", { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: note.id }) });

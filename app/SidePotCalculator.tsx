@@ -1,4 +1,5 @@
 "use client";
+import { useConfirmation } from "./ConfirmationProvider";
 import {useEffect, useRef, useState} from 'react';
 import {calculatePots,distributePots,type Pots} from '../lib/side-pots';
 import './side-pots.css';
@@ -8,6 +9,7 @@ type Draft={id:string;name:string;amount:string;folded:boolean};
 const row=(n:number):Draft=>({id:crypto.randomUUID(),name:'Jugador '+n,amount:'',folded:false});
 const initial:Draft[]=[1,2,3].map(n=>({id:'initial-'+n,name:'Jugador '+n,amount:'',folded:false}));
 export default function SidePotCalculator({mesaPlayers=[]}:{mesaPlayers?:{id:string;name:string}[]}){
+  const ask = useConfirmation();
  const [players,setPlayers]=useState<Draft[]>(initial),[unit,setUnit]=useState('1'),[result,setResult]=useState<Pots|null>(null),[error,setError]=useState(''),[winners,setWinners]=useState<string[][]>([]),[first,setFirst]=useState(''),[mode,setMode]=useState<'potential'|'awards'>('potential');
  const totalsRef = useRef<HTMLDivElement>(null);
  useEffect(() => {
@@ -29,7 +31,7 @@ export default function SidePotCalculator({mesaPlayers=[]}:{mesaPlayers?:{id:str
  return <section className="side-pots">
   <header><h1>Calculadora de Side Pots</h1><p>Sumá las ciegas y apuestas de cada jugador durante la mano. Excluí el buy-in y el stack restante.</p><small>Independiente de la partida · Sin rake · No modifica saldos ni estadísticas</small></header>
   <form className="sp-panel" onSubmit={e=>{e.preventDefault();calculate();}}>
-   <div className="sp-toolbar"><h2>Aportes de la mano</h2>{mesaPlayers.length>0&&<button type="button" className="secondary" onClick={()=>{if(players.some(p=>p.amount)&&!window.confirm('¿Reemplazar esta simulación por los nombres de la mesa activa?'))return;invalidate();setPlayers(mesaPlayers.map(p=>({...p,amount:'',folded:false})));}}>Cargar jugadores de la mesa</button>}</div>
+   <div className="sp-toolbar"><h2>Aportes de la mano</h2>{mesaPlayers.length>0&&<button type="button" className="secondary" onClick={async ()=>{if(players.some(p=>p.amount)&&!await ask('¿Reemplazar esta simulación por los nombres de la mesa activa?', "Reemplazar simulación"))return;invalidate();setPlayers(mesaPlayers.map(p=>({...p,amount:'',folded:false})));}}>Cargar jugadores de la mesa</button>}</div>
    <p className="sp-muted">Los jugadores que foldearon también aportan al pozo. Marcá «Foldeó» para excluirlos de los premios.</p>
    <div className="sp-inputs">{players.map((p,i)=><div className="sp-player" key={p.id}>
     <span className="sp-index">{String(i+1).padStart(2,'0')}</span>
