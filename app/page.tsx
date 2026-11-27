@@ -556,13 +556,12 @@ export default function Home() {
 
   if (accessMode === "entry") {
     return <main className="entry-screen">
-      <div className="entry-glow" />
       <section className="entry-card">
         <div className="entry-brand"><span className="brand-mark brand-logo large"><Image src="/images/brand/logo-168.webp" alt="" width={56} height={56} priority unoptimized /></span><div><span>CASA LINDA</span><strong>POKER</strong></div></div>
-        <div className="entry-copy"><span className="section-kicker">CLUB DE PÓKER</span><h1>Historial de partidas</h1><p>Seguí las mesas, repasá los resultados y llevá la cuenta de cada sesión.</p></div>
+        <div className="entry-copy"><h1>Ingresar al club</h1><p>Elegí cómo querés usar la mesa.</p></div>
         <div className="entry-options">
-          <button className="access-card viewer" onClick={() => { setAccessMode("viewer"); setView("home"); }}><span className="access-icon"><AppIcon name="eye" /></span><span><small>ACCESO PÚBLICO</small><strong>Entrar como visitante</strong><em>Historial, estadísticas y mesa en modo lectura.</em></span><b>Entrar →</b></button>
-          <button className="access-card admin" onClick={() => { if (auth.authenticated) { setAccessMode("admin"); setView("home"); } else if (auth.setupRequired) setFormError("Abrí tu enlace privado de configuración inicial."); else { setFormError(""); setModal("login"); } }}><span className="access-icon"><AppIcon name="lock" /></span><span><small>ACCESO PRIVADO</small><strong>{auth.authenticated ? `Continuar como ${auth.username}` : "Entrar como administrador"}</strong><em>Usuario y contraseña para administrar los movimientos.</em></span><b>{auth.authenticated ? "Continuar →" : "Ingresar →"}</b></button>
+          <button className="access-card viewer" onClick={() => { setAccessMode("viewer"); setView("home"); }}><span className="access-icon"><AppIcon name="eye" /></span><span><strong>Entrar como visitante</strong><em>Historial, estadísticas y mesa en modo lectura.</em></span><b aria-hidden="true">›</b></button>
+          <button className="access-card admin" onClick={() => { if (auth.authenticated) { setAccessMode("admin"); setView("home"); } else if (auth.setupRequired) setFormError("Abrí tu enlace privado de configuración inicial."); else { setFormError(""); setModal("login"); } }}><span className="access-icon"><AppIcon name="lock" /></span><span><strong>{auth.authenticated ? `Continuar como ${auth.username}` : "Entrar como administrador"}</strong><em>Usuario y contraseña para administrar los movimientos.</em></span><b aria-hidden="true">›</b></button>
         </div>
         {formError && !modal && <p className="entry-error">{formError}</p>}
       </section>
@@ -598,37 +597,33 @@ export default function Home() {
         {canEdit && (view === "live" || view === "cashout" || view === "summary") && activeGame.id !== "empty" && <div className={`save-state save-state--mobile ${saveState}`} role="status"><span />{activeGame.mode === "temporary" ? "Solo en esta pestaña" : saveState === "pending" ? "Guardado pendiente" : saveState === "saving" ? "Guardando cambios…" : "Guardado automático"}{saveState === "pending" && <button className="secondary" onClick={() => persistGames(games).catch(() => showToast("Todavía no se pudo guardar."))}>Reintentar guardado</button>}</div>}
         {(view === "live" || view === "cashout" || view === "summary") && activeGame.id !== "empty" && <div className="game-mode-note"><strong>{modeLabels[activeGame.mode || "chips"]}</strong>{activeGame.mode === "temporary" && <><span>Solo en esta pestaña. No se guarda al recargar o cerrar.</span><button className="secondary" onClick={() => { if (window.confirm("¿Descartar esta partida temporal y sus jugadores?")) { setGames((current) => current.filter((game) => game.id !== activeGame.id)); setView("home"); } }}>Descartar</button></>}</div>}
         {(view === "live" || view === "cashout" || view === "summary") && activeGame.inputCurrency === "USD" && <p className="game-mode-note">Buy-in original: {activeGame.inputBuyIn?.toLocaleString("es-PY")} USD = {money(activeGame.standardBuyIn)} · cambio fijo: 1 USD = {money(activeGame.exchangeRate ?? 6000)}. Operaciones en Gs.</p>}
+        {(view === "calculator" || view === "sidepots") && <div className="desk-switch" role="group" aria-label="Calculadoras">
+          <button aria-pressed={view === "calculator"} onClick={() => navigate("calculator")}><AppIcon name="chips" /> Fichas</button>
+          <button aria-pressed={view === "sidepots"} onClick={() => navigate("sidepots")}><AppIcon name="pots" /> Side Pots</button>
+        </div>}
         {view === "sidepots" && <SidePotCalculator mesaPlayers={liveGame?.players.map(p=>({id:p.id,name:p.name})) ?? []} />}
-        {view === "calculator" && <><button className="secondary" onClick={()=>navigate("sidepots")}>Calculadora de Side Pots →</button><ChipCalculator canEdit={canEdit} /></>}
+        {view === "calculator" && <ChipCalculator canEdit={canEdit} />}
         {view === "home" && <section className="home-page">
-          <section className="dashboard-intro">
-            <div className="dashboard-intro__content">
-              <div className="dashboard-intro__meta"><span className="section-kicker">CASA LINDA POKER</span>{liveGame && <span className="session-status active"><span className="live-dot" /> MESA EN VIVO</span>}</div>
-              <h1 className="dashboard-intro__title">{canEdit ? "Tu mesa. Tus partidas." : "La casa del póker."}</h1>
-              <p className="dashboard-intro__description">{canEdit ? "Organizá la mesa, registrá recompras y cerrá la caja desde un solo lugar." : "Seguí la acción de la mesa y explorá el historial de Casa Linda."}</p>
+          <header className="desk-heading">
+            <h1>Panel de mesa</h1>
               <div className="heading-actions">
                 {canEdit && <button className="primary" onClick={openNewGame}><AppIcon name="add" /> Nueva partida</button>}
                 {liveGame ? <button className={canEdit ? "secondary" : "primary"} onClick={() => selectGame(liveGame)}><AppIcon name="live" /> Abrir mesa</button> : !canEdit && <button className="primary" onClick={() => navigate("history")}><AppIcon name="history" /> Ver historial</button>}
               </div>
-            </div>
-            <div className="dashboard-intro__art" aria-hidden="true" />
-          </section>
-          <div className="dashboard-stats" aria-label="Resumen de Casa Linda">
-            <article className="dashboard-stat"><span><AppIcon name="history" /> Sesiones cerradas</span><strong>{loaded ? savedSessions.length : "—"}</strong><small>Fichas y CASHGAME</small></article>
-            <article className="dashboard-stat"><span><AppIcon name="players" /> En la mesa</span><strong>{loaded ? liveGame?.players.length ?? 0 : "—"}</strong><small>{liveGame?.name ?? "Sin mesa activa"}</small></article>
-            <article className="dashboard-stat"><span><AppIcon name="live" /> Buy-in actual</span><strong>{liveGame ? money(liveGame.standardBuyIn) : "—"}</strong><small>{liveGame ? `Ciegas: ${liveGame.blinds}` : "Se muestra al abrir una mesa"}</small></article>
-          </div>
-          <div className="home-links" aria-label="Secciones principales">
-            <button onClick={() => navigate("live")}><span className="home-link-icon"><AppIcon name="live" /></span><span><strong>En vivo</strong><small>Ver la mesa y sus movimientos</small></span><b aria-hidden="true">→</b></button>
-            <button onClick={() => navigate("history")}><span className="home-link-icon"><AppIcon name="history" /></span><span><strong>Historial</strong><small>Explorar las sesiones de la casa</small></span><b aria-hidden="true">→</b></button>
-            <button onClick={() => navigate("stats")}><span className="home-link-icon"><AppIcon name="stats" /></span><span><strong>Estadísticas</strong><small>Ver rankings y perfiles</small></span><b aria-hidden="true">→</b></button>
-          </div>
+          </header>
           <section className="home-tools" aria-labelledby="home-tools-title">
             <div className="home-tools__heading"><h2 id="home-tools-title">Herramientas de mesa</h2></div>
             <div className="home-links home-tools__links">
               <button onClick={() => navigate("calculator")}><span className="home-link-icon"><AppIcon name="chips" /></span><span><strong>Calculadora de Fichas</strong><small>Repartos e inventario</small></span></button>
               <button onClick={() => navigate("sidepots")}><span className="home-link-icon"><AppIcon name="pots" /></span><span><strong>Calculadora de Side Pots</strong><small>Pozos y premios de all-in</small></span></button>
             </div>
+          </section>
+          <section className="desk-session"><h2>Resumen de sesiones</h2>
+          <div className="dashboard-stats" aria-label="Resumen de Casa Linda">
+            <article className="dashboard-stat"><span><AppIcon name="history" /> Sesiones cerradas</span><strong>{loaded ? savedSessions.length : "—"}</strong><small>Fichas y CASHGAME</small></article>
+            <article className="dashboard-stat"><span><AppIcon name="players" /> En la mesa</span><strong>{loaded ? liveGame?.players.length ?? 0 : "—"}</strong><small>{liveGame?.name ?? "Sin mesa activa"}</small></article>
+            <article className="dashboard-stat"><span><AppIcon name="live" /> Buy-in actual</span><strong>{liveGame ? money(liveGame.standardBuyIn) : "—"}</strong><small>{liveGame ? `Ciegas: ${liveGame.blinds}` : "Se muestra al abrir una mesa"}</small></article>
+          </div>
           </section>
           {canEdit && <AdminNotes />}
           {canEdit && temporaryGames.length > 0 && <section className="temporary-sessions">

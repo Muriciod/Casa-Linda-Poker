@@ -1,5 +1,5 @@
 "use client";
-import {useState} from 'react';
+import {useEffect, useRef, useState} from 'react';
 import {calculatePots,distributePots,type Pots} from '../lib/side-pots';
 import './side-pots.css';
 const guaranies = new Intl.NumberFormat('es-PY');
@@ -9,6 +9,10 @@ const row=(n:number):Draft=>({id:crypto.randomUUID(),name:'Jugador '+n,amount:''
 const initial:Draft[]=[1,2,3].map(n=>({id:'initial-'+n,name:'Jugador '+n,amount:'',folded:false}));
 export default function SidePotCalculator({mesaPlayers=[]}:{mesaPlayers?:{id:string;name:string}[]}){
  const [players,setPlayers]=useState<Draft[]>(initial),[unit,setUnit]=useState('1'),[result,setResult]=useState<Pots|null>(null),[error,setError]=useState(''),[winners,setWinners]=useState<string[][]>([]),[first,setFirst]=useState(''),[mode,setMode]=useState<'potential'|'awards'>('potential');
+ const totalsRef = useRef<HTMLDivElement>(null);
+ useEffect(() => {
+  if (result) totalsRef.current?.focus();
+ }, [result]);
  function invalidate(){setResult(null);setWinners([]);setError('');}
  function edit(id:string,patch:Partial<Draft>){invalidate();setPlayers(p=>p.map(x=>x.id===id?{...x,...patch}:x));}
  function calculate(){
@@ -23,7 +27,7 @@ export default function SidePotCalculator({mesaPlayers=[]}:{mesaPlayers?:{id:str
  let paid:ReturnType<typeof distributePots>|null=null;
  if(result&&complete)paid=distributePots(result,winners,first);
  return <section className="side-pots">
-  <header><span className="section-kicker">HERRAMIENTAS · SIMULACIÓN</span><h1>Calculadora de Side Pots</h1><p>Ingresá lo que cada jugador aportó en toda la mano, incluyendo ciegas y apuestas anteriores. No ingreses su buy-in ni su stack restante.</p><small>Independiente de la partida · Sin rake · No modifica saldos ni estadísticas</small></header>
+  <header><h1>Calculadora de Side Pots</h1><p>Sumá las ciegas y apuestas de cada jugador durante la mano. Excluí el buy-in y el stack restante.</p><small>Independiente de la partida · Sin rake · No modifica saldos ni estadísticas</small></header>
   <form className="sp-panel" onSubmit={e=>{e.preventDefault();calculate();}}>
    <div className="sp-toolbar"><h2>Aportes de la mano</h2>{mesaPlayers.length>0&&<button type="button" className="secondary" onClick={()=>{if(players.some(p=>p.amount)&&!window.confirm('¿Reemplazar esta simulación por los nombres de la mesa activa?'))return;invalidate();setPlayers(mesaPlayers.map(p=>({...p,amount:'',folded:false})));}}>Cargar jugadores de la mesa</button>}</div>
    <p className="sp-muted">Los jugadores que foldearon también aportan al pozo. Marcá «Foldeó» para excluirlos de los premios.</p>
@@ -39,7 +43,7 @@ export default function SidePotCalculator({mesaPlayers=[]}:{mesaPlayers?:{id:str
    {error&&<p className="sp-error" role="alert">{error}</p>}
   </form>
   {result&&<div aria-live="polite">
-   <div className="sp-totals"><article><small>Total aportado</small><strong>{money(result.total)}</strong></article><article><small>Pozo total disputable</small><strong>{money(result.pots.reduce((s,p)=>s+p.amount,0))}</strong></article><article><small>Devoluciones</small><strong>{money(Object.values(result.refunds).reduce((s,n)=>s+n,0))}</strong></article></div>
+   <div className="sp-totals" ref={totalsRef} tabIndex={-1} role="group" aria-label="Resultado del reparto"><article><small>Total aportado</small><strong>{money(result.total)}</strong></article><article><small>Pozo total disputable</small><strong>{money(result.pots.reduce((s,p)=>s+p.amount,0))}</strong></article><article><small>Devoluciones</small><strong>{money(Object.values(result.refunds).reduce((s,n)=>s+n,0))}</strong></article></div>
    <div className="sp-pots">{result.pots.map((pot,i)=><article className="sp-panel" key={i}><span className="section-kicker">{i===0?'MAIN POT':'SIDE POT '+i}</span><h2>{money(pot.amount)}</h2><p>Elegibles: {pot.eligible.map(name).join(' · ')}</p></article>)}</div>
    {result.players.filter(p=>result.refunds[p.id]>0).map(p=><p className="sp-refund" key={p.id}>↩ {p.name}: se devuelven <strong>{money(result.refunds[p.id])}</strong> de apuesta no igualada.</p>)}
    <div className="sp-panel">

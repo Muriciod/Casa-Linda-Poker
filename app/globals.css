@@ -2,7 +2,16 @@
 
 /* Sampled from the uploaded physical playmat: red #992224, black #040000,
    graphite #2f2a31, white #ffffff. Surface steps and semantic colors are UI adaptations. */
+@font-face {
+  font-family: Geist;
+  src: url("/fonts/geist-latin.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
+  --font-geist-sans: Geist;
   color-scheme: dark;
   --bg: #09090b;
   --surface: #17161a;
@@ -2109,4 +2118,106 @@ body { background: radial-gradient(ellipse at 80% -8%, #24151c 0%, transparent 3
 
 @media screen and (max-width: 349px) {
   .home-tools__links { grid-template-columns: 1fr; }
+}
+
+/* Shared work surfaces for the internal table tools. */
+@media screen {
+  :root {
+    --desk-bg: #151414;
+    --desk-panel: #211f1e;
+    --desk-line: #413d39;
+    --desk-paper: #f1eade;
+    --desk-ruby: #922f3b;
+    --bg: var(--desk-bg);
+    --border: var(--desk-line);
+    --card-fill: var(--desk-panel);
+    --brand: var(--desk-ruby);
+    --muted: #c0b8af;
+  }
+  .app-shell,.content-shell,.entry-screen { background: var(--desk-bg); }
+  .entry-screen::before,.entry-screen::after { content: none; }
+  .entry-screen { display: grid; align-content: center; padding: 24px; min-height: 100svh; }
+  .entry-card { width: min(100%, 520px); margin: auto; padding: 0; }
+  .entry-brand { margin-bottom: 32px; }
+  .entry-copy h1,.desk-heading h1,.page-content h1,.entry-card .access-card strong {
+    font-family: var(--font-geist-sans), system-ui, sans-serif;
+    letter-spacing: -.04em;
+  }
+  .entry-copy h1,.page-content h1 { font-size: clamp(27px, 4vw, 40px); line-height: 1.12; }
+  .entry-options { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  .entry-card .access-card { min-height: 88px; padding: 16px; grid-template-columns: 42px minmax(0,1fr) auto; align-items: center; border-radius: 14px; background: var(--desk-panel); }
+  .entry-card .access-card.viewer { background: var(--desk-paper); color: #282321; }
+  .entry-card .viewer em,.entry-card .viewer b { color: #574a43; }
+  .entry-card .access-card strong { font-size: 18px; font-weight: 650; }
+  .entry-card .access-card b { grid-column: auto; align-self: center; font-size: 24px; }
+  .entry-card .viewer .access-icon { background: #e3d3c9; color: #762e39; }
+  .home-page { max-width: 1024px; }
+  .desk-heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-block: 6px 18px; border-bottom: 1px solid var(--border); }
+  .desk-heading h1,.desk-heading .heading-actions { margin: 0; }
+  .desk-heading .heading-actions { display: flex; flex-wrap: wrap; }
+  .home-tools { margin-top: 22px; }
+  .home-tools__heading::after { content: none; }
+  .home-tools__heading h2,.desk-session h2 { font: 600 1.08rem/1.3 var(--font-geist-sans),system-ui,sans-serif; margin: 0 0 12px; }
+  .home-tools .home-tools__links { display: grid; grid-template-columns: 1fr; gap: 0; padding: 0 14px; margin: 0; border-radius: 14px; background: var(--desk-paper); }
+  .home-tools .home-tools__links button { background: transparent; color: #24201f; border: none; border-radius: 0; box-shadow: none; display: grid; grid-template-columns: 44px 1fr auto; align-items: center; align-content: center; gap: 12px; padding: 16px 0; text-align: left; }
+  .home-tools .home-tools__links button + button { border-top: 1px solid #cfc6bb; }
+  .home-tools .home-tools__links button::after { content: '›'; grid-column: 3; grid-row: 1; color: var(--desk-ruby); font-size: 24px; }
+  .home-tools .home-tools__links button > span:nth-child(2) { grid-column: 2; grid-row: 1; }
+  .home-tools .home-link-icon { width: 44px; height: 44px; background: #e6d8ce; color: #832c38; border: 0; }
+  .home-tools .home-tools__links strong { font-size: 1rem; color: #24201f; }
+  .home-tools .home-tools__links small { color: #61564e; font-size: .82rem; }
+  .desk-session { margin: 26px 0; }
+  .dashboard-stat,.history-card,.activity-panel,.results-panel,.stats-card { background: var(--desk-panel); box-shadow: none; }
+  .dashboard-stat strong,.sp-totals strong,.metric strong,.ranking-row,.chip-calculator,.cashout-page { font-variant-numeric: tabular-nums; }
+  .desk-switch { display: flex; gap: 3px; padding: 3px; margin: 0 auto 18px; max-width: 1180px; background: #262322; border: 1px solid var(--border); border-radius: 12px; }
+  .desk-switch button { flex: 1; display: flex; justify-content: center; align-items: center; gap: 8px; min-height: 44px; border-radius: 8px; color: var(--muted); background: transparent; }
+  .desk-switch svg { width: 18px; height: 18px; }
+  .desk-switch button[aria-pressed=true] { background: var(--desk-paper); color: #352c28; font-weight: 650; }
+  .page-content :is(.chip-case-selector,.side-pots header) h1 { margin: 0 0 14px; }
+  .page-content :is(.chip-config-panel,.sp-panel,.chip-results) { border-color: var(--desk-line); border-radius: 14px; background: var(--desk-panel); }
+  :is(button,input,select,textarea,summary,a):focus-visible { outline: 3px solid #ffbd94; outline-offset: 2px; }
+  @media (max-width: 700px) {
+    .page-content :is(input:not([type=checkbox],[type=radio],[type=file]),select,textarea), .modal-backdrop :is(input,select,textarea) { font-size: 16px; }
+    :is(.page-content,.modal-backdrop) :is(.primary,.secondary,summary,.icon-button) { min-height: 44px; }
+    .desk-heading .heading-actions > button { min-height: 44px; }
+    .desk-heading h1 { font-size: 27px; }
+    .topbar .icon-button,.topbar .access-switch { min-width: 44px; min-height: 44px; }
+    .page-content :is(input,select,textarea) { scroll-margin-block: 76px 90px; }
+    .chip-case-selector .chip-mode-picker { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+    .chip-case-selector .chip-mode-picker button { padding: 10px; min-width: 0; }
+    .chip-case-selector .chip-case-rack { gap: 0; margin: 8px 0; }
+    .chip-case-selector .chip-case-rack .physical-chip { width: 21px; height: 21px; margin-right: -3px; }
+    .side-pots .sp-player { grid-template-columns: minmax(0,1fr) minmax(0,1fr) 44px; gap: 4px 8px; padding: 12px 0; }
+    .side-pots .sp-index { display: none; }
+    .side-pots .sp-player > label:nth-child(2) { grid-area: 1 / 1; }
+    .side-pots .sp-player > label:nth-child(3) { grid-area: 1 / 2; }
+    .side-pots .sp-player > .sp-check { grid-area: 2 / 1 / 3 / 3; }
+    .side-pots .sp-player > button { grid-area: 1 / 3; align-self: end; }
+    .side-pots .sp-totals article { display:flex; align-items:baseline; justify-content:space-between; gap:8px; padding:12px 14px; }
+    .side-pots .sp-totals strong { margin:0; }
+  }
+  @media (min-width: 800px) {
+    .home-tools .home-tools__links { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 20px 24px; gap: 24px; }
+    .home-tools .home-tools__links button + button { border-top: 0; border-left: 1px solid #cfc6bb; padding-left: 24px; }
+  }
+}
+@media print { .desk-switch { display: none; } }
+
+@media screen {
+  .page-content :is(.session-hero,.summary-hero,.page-heading) { background: transparent; box-shadow: none; }
+  .session-hero::before,.session-hero::after,.metric.featured > i { display: none; }
+  .session-hero { padding-inline-start: 0; }
+  .page-content :is(.metric.featured,.winner-card) { background: var(--desk-ruby); color: white; }
+  .page-content :is(.player-card,.summary-highlights article,.cashout-table,.statistics-toolbar,.profile-metrics article,.temporary-sessions) {
+    background: var(--desk-panel); border-color: var(--desk-line); border-radius: 14px;
+  }
+  .summary-highlights,.cashout-table,.transfers-panel,.profile-metrics,.player-total { font-variant-numeric: tabular-nums; }
+  .sp-totals { scroll-margin-block: 76px; }
+  .desk-heading .heading-actions { flex: 0 1 auto; }
+  @media (max-width: 700px) {
+    .app-shell :is(.player-actions button,.quick-amounts button,.archive-tabs button,.card-menu,.modal-header button,.history-open,.custom-link) { min-height: 44px; }
+    .page-content .chip-case-selector h2 { font: 600 15px/1.3 system-ui,sans-serif; margin: 0 0 8px; }
+    .page-content .chip-section-title > span { display: none; }
+    .chip-form-grid label,.sp-player label { font-family: system-ui,sans-serif; }
+  }
 }
