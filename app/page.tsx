@@ -293,7 +293,7 @@ export default function Home() {
     setGames((current) => current.map((game) => game.id === activeGame.id ? updater(game) : game));
   };
   const showToast = (message: string, tone: "success"|"warning"|"error"|"info" = "success") => {
-    setToast({message, tone, id:performance.now()});
+    setToast(previous => ({message, tone, id: (previous?.id ?? 0) + 1}));
     if (toastTimer.current) clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast(null), 3500);
   };
