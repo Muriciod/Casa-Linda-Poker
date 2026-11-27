@@ -29,7 +29,7 @@ export default function PokerTable({players}:{players:TablePlayer[]}) {
         </div>
         <ol className="cl-table-seats" aria-label="Jugadores sentados">
           {visible.map((player,i)=>{const seat=layout.seats[i];return <li className="cl-table-seat" key={player.id} style={{left:seat.x,top:seat.y,width:seat.width,height:seat.height}} title={`Asiento ${seat.number} · ${player.name}: ${player.amountTitle}`}>
-            <div className="cl-table-seat-identity"><span className="cl-table-avatar">{player.avatar}</span><span className="cl-table-seat-number">{String(seat.number).padStart(2,'0')}</span></div>
+            <div className="cl-table-seat-identity">{player.avatar && <span className="cl-table-avatar">{player.avatar}</span>}<span className="cl-table-seat-number" aria-label={`Asiento ${seat.number}`}>{String(seat.number).padStart(2,'0')}</span></div>
             <strong className="cl-table-player-name">{player.name}</strong>
             <span className="cl-table-player-amount" aria-label={player.amountTitle}>{player.amountLabel}</span>
           </li>;})}

@@ -123,19 +123,6 @@ const iconPaths: Record<string, React.ReactNode> = {
     download: <path d="M12 4v11m-4-4 4 4 4-4M5 17v3h14v-3"/>,
     share: <path d="M14 5h5v5m0-5-9 9m2-7H5v13h13v-7"/>,
   };
-function TablePortrait({game}: {game: Game}) {
-  const seats = game.players.slice(0, 10);
-  return <span className="table-portrait" aria-hidden="true">
-    <span className="portrait-felt"><img src="/images/brand/logo-168.webp" alt="" width="40" height="40" /></span>
-    {seats.map((player, i) => {
-      const angle = (i / seats.length) * Math.PI * 2 - Math.PI / 2;
-      return <span key={player.id} className="portrait-seat" style={{left: `${50 + 45 * Math.cos(angle)}%`, top: `${50 + 41 * Math.sin(angle)}%`}}>
-        {(player.nickname || player.name).slice(0, 1)}
-      </span>;
-    })}
-  </span>;
-}
-
 function ToolArtwork({ pots = false }: { pots?: boolean }) {
   return <span aria-hidden="true" className={`tool-art ${pots ? "pot-art" : "chip-art"}`}>
     <i className="table-rail" /><i className="table-line" />
@@ -668,7 +655,7 @@ export default function Home() {
             <span className="pass-state"><i /> Mesa en vivo</span>
             <strong className="pass-name">{liveGame.name}</strong>
             <span className="pass-facts">{liveGame.players.length} jugadores · {liveGame.blinds}</span>
-            <TablePortrait game={liveGame} />
+            <span className="felt-rail" aria-hidden="true" />
             <span className="pass-action">Abrir mesa <span aria-hidden="true">↗</span></span>
           </button>}
           <section className="home-tools" aria-labelledby="home-tools-title">
@@ -710,7 +697,7 @@ export default function Home() {
                 <h1>{activeGame.name}</h1>
                 <p className="session-description">{activeGame.blinds || "5.000 / 10.000"}{activeGame.notes ? ` · ${activeGame.notes}` : ""}</p>
               </div>
-              <TablePortrait game={activeGame} />
+              <span className="felt-rail" aria-hidden="true" />
             </section>
             <section className="metric-grid" aria-label="Estado de la mesa">
               <article className="metric featured"><span>Dinero en la mesa</span><strong key={totals.entered}>{activeGame.legacy ? "Histórico" : money(totals.entered)}</strong><small>{activeGame.legacy ? "Resultado neto importado" : `${totals.buyIns} buy-ins · ${totals.rebuys} recompras`}</small></article>
@@ -865,13 +852,16 @@ function Modal({ title, subtitle, close, children }: { title: string; subtitle: 
 }
 
 function MiniPokerTable({ game, avatarUrlForPlayer }: { game: Game; avatarUrlForPlayer: (player: Player) => string | undefined }) {
-  return <PokerTable players={game.players.map(player=>({
-    id:player.id,
-    name:player.nickname || player.name,
-    amountLabel:buyInLabel(invested(player)),
-    amountTitle:money(invested(player)),
-    avatar:<ProfileAvatar name={player.nickname || player.name} url={avatarUrlForPlayer(player)} />
-  }))} />;
+  return <PokerTable players={game.players.map(player => {
+    const name = player.nickname || player.name;
+    const photo = avatarUrlForPlayer(player);
+    return {
+      id: player.id, name,
+      amountLabel: buyInLabel(invested(player)),
+      amountTitle: money(invested(player)),
+      avatar: photo ? <ProfileAvatar name={name} url={photo} /> : null
+    };
+  })} />;
 }
 
 function SummaryView({ game, canEdit, onChangeMode, avatarUrlForPlayer, onShare, onDownload, onPrint, onTransfers, onReopen, onOpenProfile }: { game: Game; canEdit: boolean; onChangeMode?: () => void; avatarUrlForPlayer: (player: Player) => string | undefined; onShare: () => void; onDownload: () => void; onPrint: () => void; onTransfers?: () => void; onReopen: () => void; onOpenProfile?: (player: Player) => void }) {

@@ -326,40 +326,39 @@
   .app-shell .modal-backdrop,.entry-screen .modal-backdrop { z-index:110; }
 }
 
-/* The table is the visual anchor; the paper ledger carries the live figures. */
+/* A single felt surface connects the table identity with its live totals. */
 @media screen {
   .home-workbench { margin-block:18px 0; }
   .home-workbench .home-tools { margin:0; }
   .home-workbench.occupied { display:grid; gap:18px; }
-  .live-pass,.live-console .session-hero {
-    isolation:isolate; position:relative; overflow:hidden; border:1px solid #78846b; border-radius:18px;
-    background:radial-gradient(ellipse at 85% 25%,#50746577,transparent 62%),repeating-linear-gradient(128deg,transparent 0 3px,#d1d0aa05 3px 4px),linear-gradient(110deg,#183b32,#233d35 64%,#172d29);
-    color:#fff2dc; box-shadow:inset 0 1px #eee0b42e,0 8px 24px #09080a44;
+  .live-pass,.live-console {
+    --felt:radial-gradient(ellipse at top right,#37504480,transparent 66%),linear-gradient(145deg,#213b32,#182c27 49%,#172020 100%);
+    background:var(--felt); color:#f8efde; border:1px solid #536256; border-radius:18px;
+    box-shadow:inset 0 1px #e9d6ac20,0 8px 24px #09080a44;
   }
-  .live-pass { display:grid; align-content:center; justify-items:start; min-height:160px; padding:18px 43% 18px 18px; gap:7px; text-align:left; width:100%; }
+  .live-pass,.live-console .session-hero { position:relative; isolation:isolate; overflow:hidden; }
+  .live-pass { display:grid; align-content:center; justify-items:start; min-height:152px; padding:20px; gap:7px; text-align:left; width:100%; }
   .pass-state { display:inline-flex; align-items:center; gap:7px; color:#d5dfc1; text-transform:uppercase; font:700 10px/1.2 system-ui,sans-serif; letter-spacing:.14em; }
-  .pass-state i { width:7px;height:7px;border-radius:50%;background:#b7ddaa;box-shadow:0 0 0 3px #bbdcaa16; }
-  .pass-name,.live-console .session-title-block h1 { color:#fff1d8; font:500 clamp(27px,6vw,46px)/1.02 Georgia,serif; letter-spacing:-.045em; overflow-wrap:anywhere; }
+  .pass-state i { width:7px; height:7px; border-radius:50%; background:#b7ddaa; box-shadow:0 0 0 3px #bbdcaa16; }
+  .pass-name,.live-console .session-title-block h1 { color:#fff1d8; font:500 clamp(27px,6vw,46px)/1.04 Georgia,serif; letter-spacing:-.04em; overflow-wrap:anywhere; }
   .pass-facts { color:#d3d9ca; font-size:.81rem; font-variant-numeric:tabular-nums; }
   .pass-action { color:#f4ddad; display:flex; gap:10px; align-items:center; font-weight:650; font-size:.85rem; margin-top:5px; }
-  .table-portrait { pointer-events:none; position:absolute; width:40%; max-width:224px; aspect-ratio:1.62; right:3%; top:50%; transform:translateY(-50%) rotate(-8deg); }
-  .portrait-felt { position:absolute; inset:9% 6%; display:grid; place-items:center; border-radius:45%; border:3px solid #56443a; outline:1px solid #d1ac764f; background:linear-gradient(#12130d4d,#1e151959),url('/playmat-casa-linda.svg') center / 102% 104%; box-shadow:inset 0 0 0 1px #c6a36a77,0 3px #211e20,0 8px 13px #0507088c; }
-  .portrait-felt img { width:25%; height:auto; border-radius:50%; box-shadow:0 1px 4px #0008; }
-  .portrait-seat { position:absolute; display:grid; place-items:center; width:clamp(16px,4.4vw,26px); aspect-ratio:1; transform:translate(-50%,-50%) rotate(8deg); border-radius:50%; border:1px solid #e8cf9b; color:#41332b; background:linear-gradient(140deg,#f3e3c0,#bea77f); box-shadow:0 2px 3px #13101077; font:700 clamp(9px,2vw,12px) Georgia,serif; }
-  .live-console { border-radius:18px; overflow:hidden; border:1px solid #726357; background:#e9dfc9; box-shadow:0 6px 18px #07060855; margin-bottom:12px; }
-  .page-content .live-console .session-hero { display:flex; align-items:center; margin:0; min-height:121px; padding:18px 40% 18px 17px; border:0; border-radius:0; box-shadow:none; background:radial-gradient(at 84% 20%,#51766275,transparent 68%),linear-gradient(110deg,#1b3a32,#253f36 65%,#172d29); }
-  .live-console .session-title-block h1 { margin:8px 0 5px; white-space:normal; }
-  .live-console .session-description { display:block; font-size:.82rem; line-height:1.4; margin:0; color:#e0ddcd; }
-  .live-console .table-portrait { width:34%; max-width:180px; }
-  .page-content .live-console .metric-grid { display:grid; grid-template-columns: .7fr 1.25fr 1fr; gap:0; margin:0; padding:13px 15px; color:#352923; background:linear-gradient(115deg,#f3ead6,#e4d4b7); }
-  .page-content .live-console .metric { background:transparent; box-shadow:none; border:0; min-height:0; padding:6px 8px; border-radius:0; color:#3d3229; }
+  .felt-rail { position:absolute; z-index:-1; pointer-events:none; inset:0 0 0 auto; width:34%; overflow:hidden; mask-image:linear-gradient(to right,transparent,#000 70%); }
+  .felt-rail::before { content:""; position:absolute; width:185px; height:265px; right:-98px; top:-46px; border:1px solid #c9b17a46; border-radius:100px; transform:rotate(34deg); box-shadow:0 0 0 6px #183027,0 0 0 7px #b79b5f40,0 0 0 24px #284034,0 0 0 25px #bdad7f28; }
+  .live-console { overflow:hidden; margin-bottom:12px; }
+  .page-content .live-console .session-hero { display:flex; align-items:center; margin:0; min-height:106px; padding:18px; border:0; border-radius:0; box-shadow:none; background:transparent; }
+  .live-console .session-title-block h1 { margin:7px 0 5px; white-space:normal; }
+  .live-console .session-description { display:block; font-size:.82rem; line-height:1.4; margin:0; color:#d1d8cc; }
+  .page-content .live-console .metric-grid { display:grid; grid-template-columns:.7fr 1.25fr 1fr; gap:0; margin:0; padding:0 17px 13px; background:transparent; }
+  .page-content .live-console .metric { background:transparent; box-shadow:none; border:0; min-height:0; padding:6px 8px; border-radius:0; }
   .page-content .live-console .metric::before,.page-content .live-console .metric::after { display:none; }
-  .live-console .metric span,.live-console .metric small { color:#655446; font-size:11px; }
-  .live-console .metric strong { color:#342b24; font-family:var(--font-geist-sans),system-ui,sans-serif; font-weight:640; font-size:clamp(15px,3.8vw,22px); letter-spacing:-.035em; }
-  .page-content .live-console .metric.featured { grid-column:1/-1; padding:0 4px 10px; margin-bottom:6px; border-bottom:1px solid #ae896355; }
-  .live-console .metric.featured strong { display:block; font-size:clamp(32px,8vw,50px); margin:3px 0; line-height:1.05; }
-  .live-console .metric:not(.featured) + .metric { border-left:1px solid #b8a18480; }
-  .live-console .heading-actions { display:flex; margin:0; padding:9px 12px; gap:8px; background:#342b2d; }
+  .live-console .metric span,.live-console .metric small { color:#c0cdc2; font-size:11px; }
+  .live-console .metric strong { color:#f5eee1; font-family:var(--font-geist-sans),system-ui,sans-serif; font-weight:640; font-size:clamp(15px,3.8vw,22px); letter-spacing:-.035em; font-variant-numeric:tabular-nums; }
+  .page-content .live-console .metric.featured { grid-column:1/-1; padding:14px 0; margin-bottom:8px; border-block:1px solid #b6bf9d38; }
+  .live-console .metric.featured span { color:#d8d2af; }
+  .live-console .metric.featured strong { display:block; color:#f5d49c; font-size:clamp(32px,8vw,50px); margin:4px 0; line-height:1.08; }
+  .live-console .metric:not(.featured) + .metric { border-left:1px solid #aab7a037; }
+  .live-console .heading-actions { display:flex; margin:0; padding:9px 12px; gap:8px; background:#171c1c; border-top:1px solid #8c93803b; }
   .live-console .heading-actions button { flex:1; min-height:44px; }
   .home-workbench .home-tools .home-tools__links { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   .home-workbench .home-tools .home-tools__links button { display:flex; flex-direction:column; align-items:start; justify-content:end; padding:57px 12px 12px; min-height:134px; }
@@ -386,13 +385,15 @@
     .home-workbench .home-tools .tool-art { height:78px; }
     .home-workbench .home-tools .token { width:40px; }
     .live-console { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); }
+    .page-content .live-console .metric-grid { padding:16px 20px; border-left:1px solid #aab7a037; }
+    .page-content .live-console .metric.featured { border-top:0; padding-top:0; }
     .live-console .heading-actions { grid-column:1/-1; justify-content:flex-end; }
     .live-console .heading-actions button { flex:0 1 auto; padding-inline:20px; }
   }
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
-  .live-pass .table-portrait { transition:transform 180ms ease-out; }
-  .live-pass:hover .table-portrait { transform:translateY(-52%) rotate(-6deg); }
+  .live-pass .pass-action { transition:gap 160ms ease-out; }
+  .live-pass:hover .pass-action { gap:15px; }
 }
 @media screen {
   .session-strip { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; margin:0 0 12px; }
