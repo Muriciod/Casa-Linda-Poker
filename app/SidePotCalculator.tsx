@@ -44,7 +44,8 @@ export default function SidePotCalculator({mesaPlayers=[]}:{mesaPlayers?:{id:str
   </form>
   {result&&<div aria-live="polite">
    <div className="sp-totals" ref={totalsRef} tabIndex={-1} role="group" aria-label="Resultado del reparto"><article><small>Total aportado</small><strong>{money(result.total)}</strong></article><article><small>Pozo total disputable</small><strong>{money(result.pots.reduce((s,p)=>s+p.amount,0))}</strong></article><article><small>Devoluciones</small><strong>{money(Object.values(result.refunds).reduce((s,n)=>s+n,0))}</strong></article></div>
-   <div className="sp-pots">{result.pots.map((pot,i)=><article className="sp-panel" key={i}><span className="section-kicker">{i===0?'MAIN POT':'SIDE POT '+i}</span><h2>{money(pot.amount)}</h2><p>Elegibles: {pot.eligible.map(name).join(' · ')}</p></article>)}</div>
+   <div className="sp-pots">{result.pots.map((pot,i)=><article className="sp-panel" key={i}><span className="section-kicker">{i===0?'MAIN POT':'SIDE POT '+i}</span><h2>{money(pot.amount)}</h2><div className="pot-share" aria-hidden="true"><i style={{width: `${100 * pot.amount / result.total}%`}} /></div>
+    <div className="eligible-players"><span>Elegibles</span><ul>{pot.eligible.map(id=><li key={id}>{name(id)}</li>)}</ul></div></article>)}</div>
    {result.players.filter(p=>result.refunds[p.id]>0).map(p=><p className="sp-refund" key={p.id}>↩ {p.name}: se devuelven <strong>{money(result.refunds[p.id])}</strong> de apuesta no igualada.</p>)}
    <div className="sp-panel">
     <div className="sp-tabs" role="group" aria-label="Simulador"><button type="button" className={mode==='potential'?'primary':'secondary'} aria-pressed={mode==='potential'} onClick={()=>setMode('potential')}>¿Cuánto ganaría cada uno?</button><button type="button" className={mode==='awards'?'primary':'secondary'} aria-pressed={mode==='awards'} onClick={()=>setMode('awards')}>Distribuir premios</button></div>
