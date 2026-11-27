@@ -1,0 +1,152 @@
+:root {
+  --motion-press:90ms;
+  --motion-exit:120ms;
+  --motion-control:160ms;
+  --motion-panel:220ms;
+  --motion-layout:280ms;
+  --motion-count:320ms;
+  --motion-step:28ms;
+  --motion-ambient:2200ms;
+  --motion-ease:cubic-bezier(.2,.8,.2,1);
+  --motion-spring:cubic-bezier(.22,1.32,.36,1);
+}
+.motion-list:not(.cl-table-seats), .motion-number { position:relative; }
+.motion-number { display:inline-block; font-variant-numeric:tabular-nums; }
+.motion-number > [aria-hidden] { display:none; }
+@media screen and (prefers-reduced-motion:no-preference) {
+  .motion-number[data-counting] > :first-child { opacity:0; }
+  .motion-number[data-counting] > [aria-hidden] { display:block; position:absolute; inset:0 auto auto 0; white-space:nowrap; }
+}
+@media screen {
+  .mobile-nav { grid-template-columns:repeat(var(--nav-count),minmax(0,1fr)); }
+  .mobile-nav::before {
+    content:""; position:absolute; grid-area:1/1/2/2; inset:0; pointer-events:none; border-radius:12px;
+    background:linear-gradient(155deg,#56313c,#34242c); box-shadow:inset 0 1px #be8282, inset 0 0 0 1px #775056;
+    transform:translateX(calc(var(--nav-index) * (100% + 4px)));
+  }
+  .mobile-nav button.active { background:transparent; box-shadow:none; }
+  .mobile-nav button.active::after { display:none; }
+  .motion-loading::after,.statistics-loading::after {
+    content:""; display:block; width:min(16rem,80%); height:18px; margin-top:8px;
+    background:linear-gradient(#79616a55 0 0) left top / 100% 5px no-repeat,
+      linear-gradient(#79616a55 0 0) left bottom / 65% 5px no-repeat;
+  }
+  .toast[data-tone=warning],.toast[data-tone=error] { border-color:#db9b79; }
+  .toast[data-tone=warning] > span { background:#795329; color:white; }
+  .toast[data-tone=error] > span { background:#8c3244; color:white; }
+  .toast[data-tone=info] > span { background:#51434a; color:white; }
+  .topbar [data-tip] { position:relative; }
+  .topbar [data-tip]::after {
+    content:attr(data-tip); position:absolute; z-index:3; right:0; top:calc(100% + 6px); padding:7px 10px;
+    border:1px solid #875e64; border-radius:8px; background:#35272d; color:#fae8d2;
+    font:600 12px/1.3 system-ui,sans-serif; white-space:nowrap; pointer-events:none; visibility:hidden; opacity:0;
+  }
+  .topbar [data-tip]:focus-visible::after { opacity:1; visibility:visible; }
+  @media (hover:hover) { .topbar [data-tip]:hover::after { opacity:1; visibility:visible; } }
+  .club-confirm, .modal-card { --sheet-travel:12px; }
+  @media(max-width:680px) { .club-confirm, .modal-card { --sheet-travel:36px; } }
+}
+@keyframes motion-enter { from { opacity:.35; translate:0 7px; } }
+@keyframes motion-leave { to { opacity:0; translate:0 -4px; } }
+@keyframes motion-sheet { from { opacity:.65; transform:translateY(var(--sheet-travel)); } }
+@keyframes motion-attention { 30% { translate:2px 0; } 65% { translate:-2px 0; } }
+@keyframes motion-reveal-bar { from { transform:scaleX(0); } }
+@keyframes motion-token { from { opacity:.45; transform:translate(6px,-6px) rotate(-9deg); } }
+@keyframes motion-light { 50% { opacity:.48; } }
+@keyframes motion-glint { from { opacity:0; transform:translateX(-24%); } 45% { opacity:.65; } to { opacity:0; transform:translateX(20%); } }
+@media screen and (prefers-reduced-motion:no-preference) {
+  :root { view-transition-name:none; }
+  .page-content { view-transition-name:club-screen; }
+  .summary-hero { view-transition-name:session-detail; }
+  ::view-transition { pointer-events:none; }
+  ::view-transition-group(*) { animation-duration:var(--motion-panel); animation-timing-function:var(--motion-ease); }
+  ::view-transition-old(club-screen) { animation:motion-leave var(--motion-exit) ease-in both; }
+  ::view-transition-new(club-screen) { animation:motion-enter var(--motion-panel) var(--motion-ease) both; }
+  .mobile-nav::before { transition:transform var(--motion-layout) var(--motion-spring); }
+  .app-shell button:not(:disabled),.entry-screen button:not(:disabled),.club-confirm button {
+    transition:scale var(--motion-press) var(--motion-ease), translate var(--motion-press) var(--motion-ease),
+      border-color var(--motion-control),background-color var(--motion-control),box-shadow var(--motion-control);
+  }
+  :is(.app-shell,.entry-screen,.club-confirm) button:active:not(:disabled) { scale:.975; }
+  .mobile-nav button.active svg,.side-nav button.active svg { animation:motion-token var(--motion-layout) var(--motion-spring); }
+  .topbar [data-tip]::after { transition:opacity var(--motion-control) var(--motion-ease) 180ms; }
+  :is(.app-shell,.modal-card,.entry-screen) :is(input,select,textarea,.money-input,.search-box) {
+    transition:border-color var(--motion-control),box-shadow var(--motion-control);
+  }
+  :is(.currency-picker,.mode-picker,.edit-picker,.stake-bb-options,.sp-choices,.transfer-check) :is(label,input) {
+    transition:background-color var(--motion-control),border-color var(--motion-control),scale var(--motion-press);
+  }
+  .transfer-check input:checked,.sp-check input:checked { animation:motion-token var(--motion-panel) var(--motion-spring); }
+  .modal-card,.club-confirm[open] { animation:motion-sheet var(--motion-panel) var(--motion-ease); }
+  .modal-backdrop,.club-confirm::backdrop { animation:motion-backdrop var(--motion-control) ease-out; }
+  .movement-list,.bank-alias,.profile-identity,.form-grid > label.full:only-of-type,
+  .chip-cards-grid,.sp-table-wrap,.motion-list > [data-motion-id]:nth-child(-n+6),
+  .home-workbench,.desk-session,.live-shortcuts,.live-content,.transfer-list,.statistics-toolbar,
+  .chip-stack-lines > div,.sp-pots > article,.sp-player,.admin-note-card,.profile-session,.cashout-row {
+    animation:motion-enter var(--motion-panel) var(--motion-ease) backwards;
+    animation-delay:var(--item-delay,0ms);
+  }
+  :is(.motion-list,.chip-stack-lines,.sp-pots,.cashout-table,.profile-sessions) > :nth-child(2),
+  .live-shortcuts,.desk-session { --item-delay:var(--motion-step); }
+  :is(.motion-list,.chip-stack-lines,.sp-pots,.cashout-table,.profile-sessions) > :nth-child(3),.live-content {
+    --item-delay:calc(2 * var(--motion-step));
+  }
+  :is(.motion-list,.chip-stack-lines,.sp-pots,.cashout-table,.profile-sessions) > :nth-child(n+4):nth-child(-n+6) {
+    --item-delay:calc(3 * var(--motion-step));
+  }
+  .chip-results .physical-chip { animation:motion-token var(--motion-layout) var(--motion-spring) var(--item-delay,0ms) backwards; }
+  .pot-share i,.profile-outcome-track,.bar-track > span {
+    transform-origin:left center; animation:motion-reveal-bar var(--motion-count) var(--motion-ease) var(--item-delay,0ms) backwards;
+  }
+  .player-identity > strong,.participant-editor > label,.participant-editor > .warning-box,.statistics-notice,.chip-notice:not(:empty) { animation:motion-enter var(--motion-control) var(--motion-ease); }
+  .app-shell .live-dot,.app-shell .pulse { animation:motion-light var(--motion-ambient) ease-in-out 2; }
+  .app-shell :is(.form-error,.sp-error,.admin-notes-error,.data-notice),.toast[data-tone=error] > span { animation:motion-attention var(--motion-layout) ease-out; }
+  .toast { animation:motion-enter var(--motion-panel) var(--motion-spring), motion-leave var(--motion-exit) ease-in 3380ms forwards; }
+  .toast[data-tone=warning] > span,.pass-state i,.save-state.pending span { animation:motion-light 1050ms ease-in-out 2; }
+  .motion-loading::after,.statistics-loading::after { animation:motion-light 850ms ease-in-out 4; }
+  .live-pass::before { content:""; pointer-events:none; z-index:-1; position:absolute; inset:0; opacity:0; background:linear-gradient(110deg,transparent 35%,#daa77f20,transparent 65%); animation:motion-glint var(--motion-ambient) ease-out; }
+  .motion-number[data-counting] { color:#ffdfaa; }
+  @supports (interpolate-size:allow-keywords) {
+    .app-shell details,.modal-card details { interpolate-size:allow-keywords; }
+    :is(.app-shell,.modal-card) details::details-content {
+      block-size:0; overflow:clip;
+      transition:block-size var(--motion-panel) var(--motion-ease),content-visibility var(--motion-panel) allow-discrete;
+    }
+    :is(.app-shell,.modal-card) details[open]::details-content { block-size:auto; }
+  }
+}
+@keyframes motion-backdrop { from { opacity:0; } }
+@media (prefers-reduced-motion:reduce) {
+  :is(.app-shell,.entry-screen,.club-confirm),:is(.app-shell,.entry-screen,.club-confirm) *,
+  :is(.app-shell,.entry-screen,.club-confirm) *::before,:is(.app-shell,.entry-screen,.club-confirm) *::after {
+    animation:none !important; transition:none !important; scroll-behavior:auto !important;
+  }
+}
+
+@media screen and (forced-colors:none) {
+  .app-shell .transfer-check input[type=checkbox] {
+    appearance:none; display:inline-grid; place-items:center start; flex:0 0 auto;
+    width:32px; height:20px; min-height:0; margin:0; padding:2px;
+    border:1px solid #94777c; border-radius:16px; background:#30272c; cursor:pointer;
+  }
+  .app-shell .transfer-check input[type=checkbox]::before {
+    content:""; width:12px; height:12px; border-radius:50%; background:#d4c2bc;
+  }
+  .app-shell .transfer-check input:checked { background:#64404a; border-color:#d8af83; }
+  .app-shell .transfer-check input:checked::before { transform:translateX(12px); background:#ffe1af; }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  .app-shell .transfer-check input[type=checkbox] { animation:none; transition:background-color var(--motion-control); }
+  .transfer-check input::before { transition:transform var(--motion-panel) var(--motion-spring); }
+}
+@media screen and (prefers-reduced-motion:no-preference) {
+  /* Keep persistent controls above the moving page, including during a rapid second tap. */
+  .topbar { view-transition-name:club-header; }
+  .mobile-nav { view-transition-name:club-dock; }
+  .sidebar { view-transition-name:club-sidebar; }
+  .toast { view-transition-name:club-notice; }
+  ::view-transition-group(club-header),::view-transition-group(club-dock),::view-transition-group(club-sidebar) { z-index:2; }
+  ::view-transition-group(club-notice) { z-index:3; }
+  ::view-transition-old(club-header),::view-transition-old(club-dock),::view-transition-old(club-sidebar),::view-transition-old(club-notice) { display:none; }
+  ::view-transition-new(club-header),::view-transition-new(club-dock),::view-transition-new(club-sidebar),::view-transition-new(club-notice) { animation:none; mix-blend-mode:normal; }
+}

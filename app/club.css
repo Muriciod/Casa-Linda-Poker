@@ -96,12 +96,12 @@
 @keyframes club-arrive { from { opacity:.4; transform:translateY(6px); } to { opacity:1; transform:none; } }
 @keyframes club-amount { from { color:#ffe0a1; translate:0 3px; } to { translate:0 0; } }
 @media screen and (prefers-reduced-motion:no-preference) {
-  .page-content { animation:club-arrive 175ms ease-out; }
+  .page-content { animation:club-arrive var(--motion-control) var(--motion-ease); }
   .tool-art { transition:transform 190ms ease-out; }
-  .app-shell button:not(:disabled),.entry-card button { transition:background-color 130ms,border-color 130ms,translate 120ms; }
+  .app-shell button:not(:disabled),.entry-card button { transition:background-color 130ms,border-color 130ms,translate var(--motion-press); }
   .app-shell button:not(:disabled):active,.entry-card button:active { translate:0 2px; }
-  .desk-session .dashboard-stat strong,.metric.featured strong,.sp-totals strong,.chip-result-meta { animation:club-amount 290ms ease-out; }
-  .modal-card,.movement-list,.chip-results,.sp-pots,.toast { animation:club-arrive 175ms ease-out; }
+  .desk-session .dashboard-stat strong,.metric.featured strong,.sp-totals strong,.chip-result-meta { animation:club-amount var(--motion-layout) var(--motion-ease); }
+  .modal-card,.movement-list,.chip-results,.sp-pots,.toast { animation:club-arrive var(--motion-control) var(--motion-ease); }
   @media(hover:hover) {
     .home-tools__links button:hover .tool-art { transform:translateY(-2px) scale(1.025); }
   }
@@ -121,7 +121,7 @@
 }
 @keyframes pot-fill { from { transform:scaleX(0); } }
 @media screen and (prefers-reduced-motion:no-preference) {
-  .pot-share i { animation:pot-fill 260ms ease-out; }
+  .pot-share i { animation:pot-fill var(--motion-layout) var(--motion-ease); }
 }
 
 /* The same felt, lacquer and metal finishes follow the session through its ledgers. */
@@ -420,9 +420,9 @@
   to { transform:translateY(0); text-shadow:0 0 0 transparent; }
 }
 @media screen and (prefers-reduced-motion:no-preference) {
-  .club-deck::before,.club-deck::after { animation:club-deal 320ms cubic-bezier(.18,.74,.19,1) backwards; }
+  .club-deck::before,.club-deck::after { animation:club-deal var(--motion-count) var(--motion-ease) backwards; }
   .club-deck::after { animation-delay:65ms; }
-  .live-console .metric.featured strong,.player-card .player-total strong { animation:club-post-amount 370ms ease-out; }
+  .live-console .metric.featured strong,.player-card .player-total strong { animation:club-post-amount var(--motion-count) var(--motion-ease); }
 }
 @media(hover:hover) and (prefers-reduced-motion:no-preference) {
   .live-pass .pass-action { transition:gap 160ms ease-out; }

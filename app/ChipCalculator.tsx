@@ -1,4 +1,5 @@
 "use client";
+import { MotionNumber } from "./motion";
 import { useConfirmation } from "./ConfirmationProvider";
 import { useEffect, useRef, useState } from 'react';
 import { DENOMS, COLOR_CONFIG, COLOR_VALUES, chipValues, monetaryValue, DEFAULT_CONFIG, type Config, type Result, type SavedState, count, value, subtract, blinds, sessionBank, validateConfig } from '../lib/chip-calculator';
@@ -25,7 +26,7 @@ function Chip({i,config=DEFAULT_CONFIG}: {i:number;config?:Config}) {
  return <span className="physical-chip physical-chip-photo" role="img" aria-label={label}><svg viewBox={bounds} preserveAspectRatio={numbered?'xMidYMid meet':'none'} aria-hidden="true" focusable="false"><image href={numbered?"/images/chips/numbered.webp":"/images/chips/colors.webp"} width={numbered?1195:725} height={numbered?233:160}/></svg></span>;
 }
 function StackCard({stack,config,title}:{stack:number[];config:Config;title:string}) {
-  const n=count(stack);return <article className="chip-stack-card"><header><h3>{title}</h3><span className="chip-efficiency">{n<=14?'Reparto compacto':'Reparto ampliado'} · {n} fichas</span></header><div className="chip-stack-lines">{stack.map((qty,i)=>qty>0&&<div key={i}><Chip i={i} config={config}/><span><strong>{qty} × {chipLabel(config,i)}</strong><small>{chipName(config,i)} · {money(chipValues(config)[i])} cada una</small></span><b>{money(qty*chipValues(config)[i])}</b></div>)}</div><footer><strong>{money(monetaryValue(stack,config))}</strong><span>{number(config.buyIn/blinds(config).big)}bb</span></footer></article>;
+  const n=count(stack);return <article className="chip-stack-card"><header><h3>{title}</h3><span className="chip-efficiency">{n<=14?'Reparto compacto':'Reparto ampliado'} · {n} fichas</span></header><div className="chip-stack-lines">{stack.map((qty,i)=>qty>0&&<div key={i}><Chip i={i} config={config}/><span><strong>{qty} × {chipLabel(config,i)}</strong><small>{chipName(config,i)} · {money(chipValues(config)[i])} cada una</small></span><b>{money(qty*chipValues(config)[i])}</b></div>)}</div><footer><strong><MotionNumber value={monetaryValue(stack,config)} format={money} enter /></strong><span>{number(config.buyIn/blinds(config).big)}bb</span></footer></article>;
 }
 function PlayerStackDetails({stacks,config,confirmed=false}:{stacks:number[][];config:Config;confirmed?:boolean}) {
   const [expanded,setExpanded]=useState(false);

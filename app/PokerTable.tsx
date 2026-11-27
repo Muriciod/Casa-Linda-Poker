@@ -4,6 +4,7 @@ import {useEffect, useRef, useState, type ReactNode} from "react";
 import {pokerTableLayout, PLAYMAT_SIZE} from "../lib/poker-table-layout";
 import {PLAYMAT_MATRIX} from "../lib/playmat-projection";
 import "./poker-table.css";
+import { MotionList } from "./motion";
 
 export type TablePlayer = {id:string; name:string; amountLabel:string; amountTitle:string; avatar:ReactNode};
 
@@ -27,13 +28,13 @@ export default function PokerTable({players}:{players:TablePlayer[]}) {
             <img src="/images/table/playmat.webp" loading="lazy" decoding="async" alt="" width={PLAYMAT_SIZE.width} height={PLAYMAT_SIZE.height} style={{transform:PLAYMAT_MATRIX}} />
           </div>
         </div>
-        <ol className="cl-table-seats" aria-label="Jugadores sentados">
-          {visible.map((player,i)=>{const seat=layout.seats[i];return <li className="cl-table-seat" key={player.id} style={{left:seat.x,top:seat.y,width:seat.width,height:seat.height}} title={`Asiento ${seat.number} · ${player.name}: ${player.amountTitle}`}>
+        <MotionList as="ol" className="cl-table-seats" label="Jugadores sentados" order={JSON.stringify(visible.map(p=>p.id))}>
+          {visible.map((player,i)=>{const seat=layout.seats[i];return <li className="cl-table-seat" key={player.id} data-motion-id={player.id} style={{left:seat.x,top:seat.y,width:seat.width,height:seat.height}} title={`Asiento ${seat.number} · ${player.name}: ${player.amountTitle}`}>
             <div className="cl-table-seat-identity">{player.avatar && <span className="cl-table-avatar">{player.avatar}</span>}<span className="cl-table-seat-number" aria-label={`Asiento ${seat.number}`}>{String(seat.number).padStart(2,'0')}</span></div>
             <strong className="cl-table-player-name">{player.name}</strong>
             <span className="cl-table-player-amount" aria-label={player.amountTitle}>{player.amountLabel}</span>
           </li>;})}
-        </ol>
+        </MotionList>
       </div>
     </div>
     {players.length===0&&<p className="cl-table-caption">La mesa está lista. Añadí jugadores para comenzar.</p>}

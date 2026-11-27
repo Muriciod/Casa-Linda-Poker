@@ -23,7 +23,7 @@ export function deferredSection<P extends object>(label: string, load: () => Pro
       return () => { current = false; };
     }, [Panel, attempt]);
     if (Panel) return <Panel {...props} />;
-    return <div className="feature-loading" role="status">{failed ? <>
+    return <div className={failed ? "data-notice" : "feature-loading motion-loading"} role="status">{failed ? <>
       No se pudo abrir {label}. <button className="secondary" onClick={() => { setFailed(false); setAttempt(n => n + 1); }}>Reintentar</button>
     </> : <>Cargando {label}…</>}</div>;
   };

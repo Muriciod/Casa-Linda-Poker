@@ -53,7 +53,7 @@ export default function AdminNotes() {
       <div className="admin-notes-compose-footer"><small>{body.length.toLocaleString("es-PY")} / 4.000</small><button className="primary" type="submit" disabled={busy || loading || !body.trim()}>{busy ? "Guardando…" : "Publicar nota"}</button></div>
     </form>
     {error && <div className="admin-notes-error" role="alert">{error} <button type="button" className="secondary" disabled={busy || loading} onClick={load}>Reintentar carga</button></div>}
-    <p className="admin-notes-status" role="status">{loading ? "Cargando notas…" : notice}</p>
+    <p className={loading ? "admin-notes-status motion-loading" : "admin-notes-status"} role="status">{loading ? "Cargando notas…" : notice}</p>
     {!loading && !error && notes.length === 0 && <div className="admin-notes-empty">Tu tablero está listo. Publicá tu primera nota y encontrala acá cuando vuelvas.</div>}
     <div className="admin-notes-grid">{notes.map(note => <article className="admin-note-card" key={note.id}>
       <span className="admin-note-mark" aria-hidden="true">✎</span><p>{note.body}</p><footer><time dateTime={note.createdAt}>{new Date(note.createdAt).toLocaleString("es-PY", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" })}</time><button type="button" disabled={busy} onClick={() => remove(note)} aria-label={`Eliminar nota: ${note.body.slice(0, 50)}`}>Eliminar</button></footer>

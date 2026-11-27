@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import ConfirmationProvider from "./ConfirmationProvider";
 import "./globals.css";
 import "./club.css";
+import "./motion.css";
 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover", themeColor: "#151414" };
 

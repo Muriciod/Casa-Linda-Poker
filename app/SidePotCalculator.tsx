@@ -1,4 +1,5 @@
 "use client";
+import { MotionNumber } from "./motion";
 import { useConfirmation } from "./ConfirmationProvider";
 import {useEffect, useRef, useState} from 'react';
 import {calculatePots,distributePots,type Pots} from '../lib/side-pots';
@@ -45,8 +46,8 @@ export default function SidePotCalculator({mesaPlayers=[]}:{mesaPlayers?:{id:str
    {error&&<p className="sp-error" role="alert">{error}</p>}
   </form>
   {result&&<div aria-live="polite">
-   <div className="sp-totals" ref={totalsRef} tabIndex={-1} role="group" aria-label="Resultado del reparto"><article><small>Total aportado</small><strong>{money(result.total)}</strong></article><article><small>Pozo total disputable</small><strong>{money(result.pots.reduce((s,p)=>s+p.amount,0))}</strong></article><article><small>Devoluciones</small><strong>{money(Object.values(result.refunds).reduce((s,n)=>s+n,0))}</strong></article></div>
-   <div className="sp-pots">{result.pots.map((pot,i)=><article className="sp-panel" key={i}><span className="section-kicker">{i===0?'MAIN POT':'SIDE POT '+i}</span><h2>{money(pot.amount)}</h2><div className="pot-share" aria-hidden="true"><i style={{width: `${100 * pot.amount / result.total}%`}} /></div>
+   <div className="sp-totals" ref={totalsRef} tabIndex={-1} role="group" aria-label="Resultado del reparto"><article><small>Total aportado</small><strong><MotionNumber value={result.total} format={money} enter /></strong></article><article><small>Pozo total disputable</small><strong><MotionNumber value={result.pots.reduce((s,p)=>s+p.amount,0)} format={money} enter /></strong></article><article><small>Devoluciones</small><strong><MotionNumber value={Object.values(result.refunds).reduce((s,n)=>s+n,0)} format={money} enter /></strong></article></div>
+   <div className="sp-pots">{result.pots.map((pot,i)=><article className="sp-panel" key={i}><span className="section-kicker">{i===0?'MAIN POT':'SIDE POT '+i}</span><h2><MotionNumber value={pot.amount} format={money} enter /></h2><div className="pot-share" aria-hidden="true"><i style={{width: `${100 * pot.amount / result.total}%`}} /></div>
     <div className="eligible-players"><span>Elegibles</span><ul>{pot.eligible.map(id=><li key={id}>{name(id)}</li>)}</ul></div></article>)}</div>
    {result.players.filter(p=>result.refunds[p.id]>0).map(p=><p className="sp-refund" key={p.id}>↩ {p.name}: se devuelven <strong>{money(result.refunds[p.id])}</strong> de apuesta no igualada.</p>)}
    <div className="sp-panel">

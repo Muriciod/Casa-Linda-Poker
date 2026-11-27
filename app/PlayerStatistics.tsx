@@ -6,6 +6,7 @@ import {
   type PlayerProfile, type PlayerSession, type StatisticsFilter, type StatisticsGame, type StatisticsRoster,
 } from "../lib/player-statistics";
 import "./player-statistics.css";
+import { MotionList, MotionNumber } from "./motion";
 import { AliasEditor } from "./PaymentTools";
 
 const modes = ["chips", "cash"] as const;
@@ -41,7 +42,7 @@ function Metrics({ sessions, mode }: { sessions: PlayerSession[]; mode: typeof m
   const stats = summarizeSessions(sessions);
   return <article className="profile-metrics" aria-label={`Resultados de ${modeName(mode)}`}>
     <div className="profile-rate">
-      <div><ModeBadge mode={mode} /><span className="eyebrow profile-rate-label">Win rate</span><strong>{rate(stats.winRate)}</strong></div>
+      <div><ModeBadge mode={mode} /><span className="eyebrow profile-rate-label">Win rate</span><strong>{stats.winRate === null ? "—" : <MotionNumber value={stats.winRate} format={rate} />}</strong></div>
       <span>{sessionsLabel(stats.total)}<br />{stats.settled} con resultado final</span>
     </div>
     {stats.settled > 0 && <div className="profile-outcome-track" aria-hidden="true">
@@ -55,7 +56,7 @@ function Metrics({ sessions, mode }: { sessions: PlayerSession[]; mode: typeof m
       <span><b>{stats.ties}</b> Empatadas</span>
     </div>
     <dl className="profile-numbers">
-      <div><dt>Balance neto</dt><dd className={tone(stats.balance)}>{stats.settled ? signed(stats.balance) : "—"}</dd></div>
+      <div><dt>Balance neto</dt><dd className={tone(stats.balance)}>{stats.settled && stats.balance !== null ? <MotionNumber value={stats.balance} format={signed} /> : "—"}</dd></div>
       <div><dt>Promedio por sesión</dt><dd className={tone(stats.average)}>{signed(stats.average)}</dd></div>
       <div><dt>Mejor resultado</dt><dd className={tone(stats.best)}>{signed(stats.best)}</dd></div>
       <div><dt>Peor resultado</dt><dd className={tone(stats.worst)}>{signed(stats.worst)}</dd></div>
@@ -314,8 +315,8 @@ export default function PlayerStatistics({ games, roster, canEdit, onUpload, onO
           <strong>{viewingHidden ? "No se encontraron jugadores ocultos" : "No se encontraron jugadores"}</strong>
           <p>{query ? "Probá otro nombre o apodo." : viewingHidden ? "Los perfiles que ocultes aparecerán acá." : "Cambiá la modalidad o el rango de fechas para ampliar la búsqueda."}</p>
           {(query || hasDates || (!viewingHidden && filter.mode !== "all")) && <button type="button" className="secondary" onClick={resetFilters}>Limpiar filtros</button>}
-        </div> : <ul className="statistics-player-grid" role="list">
-          {rows.map(({ profile, sessions: count, summaries, rank }) => <li key={profile.key}>
+        </div> : <MotionList as="ul" className="statistics-player-grid" role="list" order={JSON.stringify(rows.map(row=>row.profile.key))}>
+          {rows.map(({ profile, sessions: count, summaries, rank }) => <li key={profile.key} data-motion-id={profile.key}>
             <button type="button" className="statistics-player-card" data-leading={!viewingHidden && rank === 1 || undefined} onClick={() => selectProfile(profile.key)} aria-label={`Ver perfil y sesiones de ${profile.name}. ${sessionsLabel(count)}.${viewingHidden ? " Oculto." : rank > 0 ? ` Puesto ${rank}.` : ""} ${summaries.map(({ mode, stats }) => `${modeName(mode)}: ${stats.settled ? `balance neto ${signed(stats.balance)}, win rate ${rate(stats.winRate)}` : "sin resultados finalizados"}.`).join(" ")}`}>
               <div className="statistics-card-name">
                 <ProfilePhoto profile={profile} />
@@ -323,13 +324,13 @@ export default function PlayerStatistics({ games, roster, canEdit, onUpload, onO
                 {(viewingHidden || rank > 0) && <span className={`statistics-position ${rank === 1 ? "is-leading" : ""}`}>{viewingHidden ? "Oculto" : `#${rank}`}</span>}
               </div>
               {summaries.map(({ mode, stats }) => <div className="statistics-card-result" key={mode}>
-                <span><ModeBadge mode={mode} /><strong className={tone(stats.balance)}>{stats.settled ? signed(stats.balance) : "—"}</strong></span>
-                <span>Win rate<strong>{rate(stats.winRate)}</strong></span>
+                <span><ModeBadge mode={mode} /><strong className={tone(stats.balance)}>{stats.settled && stats.balance !== null ? <MotionNumber value={stats.balance} format={signed} /> : "—"}</strong></span>
+                <span>Win rate<strong>{stats.winRate === null ? "—" : <MotionNumber value={stats.winRate} format={rate} />}</strong></span>
               </div>)}
               <span className="statistics-card-link">Ver perfil y sesiones <b aria-hidden="true">→</b></span>
             </button>
           </li>)}
-        </ul>}
+        </MotionList>}
       </>}
     </>}
   </section>;
