@@ -316,7 +316,7 @@ export default function PlayerStatistics({ games, roster, canEdit, onUpload, onO
           {(query || hasDates || (!viewingHidden && filter.mode !== "all")) && <button type="button" className="secondary" onClick={resetFilters}>Limpiar filtros</button>}
         </div> : <ul className="statistics-player-grid" role="list">
           {rows.map(({ profile, sessions: count, summaries, rank }) => <li key={profile.key}>
-            <button type="button" className="statistics-player-card" onClick={() => selectProfile(profile.key)} aria-label={`Ver perfil y sesiones de ${profile.name}. ${sessionsLabel(count)}.${viewingHidden ? " Oculto." : rank > 0 ? ` Puesto ${rank}.` : ""} ${summaries.map(({ mode, stats }) => `${modeName(mode)}: ${stats.settled ? `balance neto ${signed(stats.balance)}, win rate ${rate(stats.winRate)}` : "sin resultados finalizados"}.`).join(" ")}`}>
+            <button type="button" className="statistics-player-card" data-leading={!viewingHidden && rank === 1 || undefined} onClick={() => selectProfile(profile.key)} aria-label={`Ver perfil y sesiones de ${profile.name}. ${sessionsLabel(count)}.${viewingHidden ? " Oculto." : rank > 0 ? ` Puesto ${rank}.` : ""} ${summaries.map(({ mode, stats }) => `${modeName(mode)}: ${stats.settled ? `balance neto ${signed(stats.balance)}, win rate ${rate(stats.winRate)}` : "sin resultados finalizados"}.`).join(" ")}`}>
               <div className="statistics-card-name">
                 <ProfilePhoto profile={profile} />
                 <span><strong>{profile.name}</strong><small>{sessionsLabel(count)}</small></span>
