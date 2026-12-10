@@ -46,8 +46,9 @@ function readCookie(request: Request, name: string) {
 export async function readAdminSession(request: Request) {
   const token = readCookie(request, COOKIE_NAME);
   if (!token) return null;
-  const [payload, signature] = token.split(".");
-  if (!payload || !signature) return null;
+  const [payload, signature, extra] = token.split(".");
+  // The signature is an unpadded, base64url-encoded 32-byte HMAC.
+  if (!payload || !signature || extra !== undefined || !/^[A-Za-z0-9_-]{43}$/.test(signature)) return null;
   const runtime = await runtimeBindings();
   if (!runtime.ADMIN_SESSION_SECRET) return null;
   const expected = await hmac(payload, runtime.ADMIN_SESSION_SECRET);

@@ -2,29 +2,27 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  buildPlayerProfiles, filterSessions, isProfileHidden, normalizePlayerName, sessionResult, summarizeSessions,
+  buildPlayerProfiles, filterSessions, findLinkedProfile, profileLinkKey, isProfileHidden, normalizePlayerName, sessionResult, summarizeSessions,
   type PlayerProfile, type PlayerSession, type StatisticsFilter, type StatisticsGame, type StatisticsRoster,
 } from "../lib/player-statistics";
 import "./player-statistics.css";
 import { MotionList, MotionNumber } from "./motion";
 import { AliasEditor } from "./PaymentTools";
+import { formatAmount, formatBlinds, formatSignedAmount, gameMode, modeLabels } from "../lib/game-format";
 
 const modes = ["chips", "cash"] as const;
 const filterModes = [...modes, "all"] as const;
-const modeName = (mode?: string) => mode === "cash" ? "CASHGAME" : "Fichas";
-const amountFormat = new Intl.NumberFormat("es-PY", { maximumFractionDigits: 0 });
+const modeName = (mode?: StatisticsGame["mode"]) => modeLabels[gameMode(mode)];
 const rateFormat = new Intl.NumberFormat("es-PY", { maximumFractionDigits: 1 });
 const dateFormat = new Intl.DateTimeFormat("es-PY", { timeZone: "America/Asuncion", day: "numeric", month: "short", year: "numeric" });
 const nameOrder = new Intl.Collator("es-PY", { sensitivity: "base" });
-const money = (value: number) => `${amountFormat.format(Math.round(value))} Gs.`;
-const signed = (value: number | null) => value === null ? "—" : `${value > 0 ? "+" : ""}${money(value)}`;
 const tone = (value: number | null) => value === null || value === 0 ? "neutral" : value > 0 ? "positive" : "negative";
 const rate = (value: number | null) => value === null ? "—" : `${rateFormat.format(value)}%`;
 const sessionsLabel = (count: number) => `${count} ${count === 1 ? "sesión" : "sesiones"}`;
 const modesFor = (mode: StatisticsFilter["mode"]) => mode === "all" ? modes : [mode];
 const isKeyList = (value: unknown): value is string[] => Array.isArray(value) && value.every(key => typeof key === "string");
 
-function ModeBadge({ mode }: { mode?: string }) {
+function ModeBadge({ mode }: { mode?: StatisticsGame["mode"] }) {
   return <span className={`statistics-mode ${mode === "cash" ? "cash" : ""}`}>{modeName(mode)}</span>;
 }
 
@@ -40,6 +38,7 @@ function ProfilePhoto({ profile }: { profile: PlayerProfile }) {
 
 function Metrics({ sessions, mode }: { sessions: PlayerSession[]; mode: typeof modes[number] }) {
   const stats = summarizeSessions(sessions);
+  const signed = (value: number | null) => formatSignedAmount(value, mode);
   return <article className="profile-metrics" aria-label={`Resultados de ${modeName(mode)}`}>
     <div className="profile-rate">
       <div><ModeBadge mode={mode} /><span className="eyebrow profile-rate-label">Win rate</span><strong>{stats.winRate === null ? "—" : <MotionNumber value={stats.winRate} format={rate} />}</strong></div>
@@ -64,7 +63,7 @@ function Metrics({ sessions, mode }: { sessions: PlayerSession[]; mode: typeof m
     {sessions.length > 0 && <details className="profile-extra">
       <summary>Detalle de compras</summary>
       <dl>
-        <div><dt>Total invertido registrado</dt><dd>{money(stats.invested)}</dd></div>
+        <div><dt>Total invertido registrado</dt><dd>{formatAmount(stats.invested, mode)}</dd></div>
         <div><dt>Recompras registradas</dt><dd>{stats.rebuys}</dd></div>
         <div><dt>Compras por sesión, en promedio</dt><dd>{stats.averageBuyIns === null ? "—" : rateFormat.format(stats.averageBuyIns)}</dd></div>
       </dl>
@@ -84,9 +83,9 @@ function SessionCard({ session, onOpen }: { session: PlayerSession; onOpen: (id:
       <strong>{game.name}</strong>
     </div>
     <dl>
-      <div><dt>Ciegas</dt><dd>{game.blinds || "No registradas"}</dd></div>
-      <div><dt>Cash-out</dt><dd>{player.cashOut === null ? game.legacy ? "No registrado" : "Pendiente" : money(player.cashOut)}</dd></div>
-      <div><dt>Resultado neto</dt><dd className={tone(value)}>{value === null ? game.status === "active" ? "En curso" : "Sin resultado" : signed(value)}</dd></div>
+      <div><dt>Ciegas</dt><dd>{formatBlinds(game.blinds, game.mode)}</dd></div>
+      <div><dt>Cash-out</dt><dd>{player.cashOut === null ? game.legacy ? "No registrado" : "Pendiente" : formatAmount(player.cashOut, game.mode)}</dd></div>
+      <div><dt>Resultado neto</dt><dd className={tone(value)}>{value === null ? game.status === "active" ? "En curso" : "Sin resultado" : formatSignedAmount(value, game.mode)}</dd></div>
     </dl>
     <button type="button" className="secondary" onClick={() => onOpen(game.id)} aria-label={`${game.status === "active" ? "Abrir partida" : "Ver resumen completo de"} ${game.name}`}>
       {game.status === "active" ? "Abrir partida" : "Ver resumen completo"} <span aria-hidden="true">↗</span>
@@ -94,11 +93,12 @@ function SessionCard({ session, onOpen }: { session: PlayerSession; onOpen: (id:
   </article>;
 }
 
-export default function PlayerStatistics({ games, roster, canEdit, onUpload, onOpen, selectedKey, onSelect, filter, onFilter }: {
+export default function PlayerStatistics({ games, roster, canEdit, onUpload, onOpen, selectedKey, onSelect, filter, onFilter, dataReady, dataError, onShare }: {
   games: StatisticsGame[]; roster: StatisticsRoster[]; canEdit: boolean;
   onUpload: (id: string, photo: File) => void; onOpen: (id: string) => void;
   selectedKey: string | null; onSelect: (key: string | null) => void;
   filter: StatisticsFilter; onFilter: (filter: StatisticsFilter) => void;
+  dataReady: boolean; dataError: boolean; onShare: (profile: PlayerProfile) => void;
 }) {
   const [hiddenKeys, setHiddenKeys] = useState<string[] | null>(null);
   const [showHidden, setShowHidden] = useState(false);
@@ -140,7 +140,8 @@ export default function PlayerStatistics({ games, roster, canEdit, onUpload, onO
 
   const profiles = useMemo(() => buildPlayerProfiles(games, roster), [games, roster]);
   const visibility = useMemo(() => hiddenKeys && new Set(profiles.filter(profile => isProfileHidden(profile, hiddenKeys)).map(profile => profile.key)), [profiles, hiddenKeys]);
-  const selected = profiles.find(profile => profile.key === selectedKey && visibility !== null && (canEdit || !visibility.has(profile.key)));
+  const linkedProfile = selectedKey ? findLinkedProfile(profiles, selectedKey) : undefined;
+  const selected = linkedProfile && visibility && (canEdit || !visibility.has(linkedProfile.key)) ? linkedProfile : undefined;
   const hidden = Boolean(selected && visibility?.has(selected.key));
   const viewingHidden = canEdit && showHidden;
   const invalidRange = Boolean(filter.from && filter.to && filter.from > filter.to);
@@ -161,7 +162,7 @@ export default function PlayerStatistics({ games, roster, canEdit, onUpload, onO
       if (!matches.length && !viewingHidden && (profile.sessions.length || hasDates || filter.mode === "cash")) return [];
       const summaries = modesFor(filter.mode).map(mode => ({
         mode,
-        stats: summarizeSessions(matches.filter(({ game }) => (game.mode || "chips") === mode)),
+        stats: summarizeSessions(matches.filter(({ game }) => gameMode(game.mode) === mode)),
       }));
       return [{ profile, sessions: matches.length, summaries, rank: 0 }];
     });
@@ -226,6 +227,17 @@ export default function PlayerStatistics({ games, roster, canEdit, onUpload, onO
     onFilter({ mode: "all", from: "", to: "" });
   }
 
+  if (selectedKey && (!dataReady || hiddenKeys === null || !selected)) {
+    const loading = (!dataReady && !dataError) || (hiddenKeys === null && !error && !dataError);
+    return <section className="empty-state">
+      <h1>{loading ? "Cargando perfil…" : dataError || error ? "No pudimos cargar el perfil" : "Perfil no disponible"}</h1>
+      {!loading && <>
+        {error && <button className="secondary" onClick={() => { setError(""); setReload(n => n + 1); }}>Reintentar perfil</button>}
+        <button className="secondary" onClick={() => selectProfile(null)}>Ver estadísticas</button>
+      </>}
+    </section>;
+  }
+
   return <section className="player-statistics" aria-labelledby="statistics-title">
     {selected && <button type="button" className="secondary profile-back" onClick={() => selectProfile(null)}>← Todos los jugadores</button>}
     <div className="page-heading">
@@ -266,6 +278,7 @@ export default function PlayerStatistics({ games, roster, canEdit, onUpload, onO
       <div className="profile-identity">
         <ProfilePhoto profile={selected} />
         <div><strong>{selected.roster?.name || selected.name}</strong><span>{hidden ? "Oculto de estadísticas" : "Perfil de jugador"}</span></div>
+        {!hidden && <button type="button" className="secondary" onClick={() => onShare(selected)}>Compartir perfil</button>}
         {canEdit && selected.roster && <label className="secondary profile-upload">Cambiar foto
           <input type="file" accept="image/*" aria-label={`Cambiar foto de ${selected.name}`} onChange={e => {
             const file = e.currentTarget.files?.[0];
@@ -277,7 +290,7 @@ export default function PlayerStatistics({ games, roster, canEdit, onUpload, onO
       {canEdit && <AliasEditor key={selected.key} profileKey={selected.key} />}
       {!invalidRange && <>
         <div className={`profile-metric-grid ${filter.mode === "all" ? "both" : ""}`}>
-          {modesFor(filter.mode).map(mode => <Metrics key={mode} mode={mode} sessions={sessions.filter(s => (s.game.mode || "chips") === mode)} />)}
+          {modesFor(filter.mode).map(mode => <Metrics key={mode} mode={mode} sessions={sessions.filter(s => gameMode(s.game.mode) === mode)} />)}
         </div>
         <details className="statistics-help">
           <summary>¿Cómo se calcula el win rate?</summary>
@@ -317,14 +330,14 @@ export default function PlayerStatistics({ games, roster, canEdit, onUpload, onO
           {(query || hasDates || (!viewingHidden && filter.mode !== "all")) && <button type="button" className="secondary" onClick={resetFilters}>Limpiar filtros</button>}
         </div> : <MotionList as="ul" className="statistics-player-grid" role="list" order={JSON.stringify(rows.map(row=>row.profile.key))}>
           {rows.map(({ profile, sessions: count, summaries, rank }) => <li key={profile.key} data-motion-id={profile.key}>
-            <button type="button" className="statistics-player-card" data-leading={!viewingHidden && rank === 1 || undefined} onClick={() => selectProfile(profile.key)} aria-label={`Ver perfil y sesiones de ${profile.name}. ${sessionsLabel(count)}.${viewingHidden ? " Oculto." : rank > 0 ? ` Puesto ${rank}.` : ""} ${summaries.map(({ mode, stats }) => `${modeName(mode)}: ${stats.settled ? `balance neto ${signed(stats.balance)}, win rate ${rate(stats.winRate)}` : "sin resultados finalizados"}.`).join(" ")}`}>
+            <button type="button" className="statistics-player-card" data-leading={!viewingHidden && rank === 1 || undefined} onClick={() => selectProfile(profileLinkKey(profile))} aria-label={`Ver perfil y sesiones de ${profile.name}. ${sessionsLabel(count)}.${viewingHidden ? " Oculto." : rank > 0 ? ` Puesto ${rank}.` : ""} ${summaries.map(({ mode, stats }) => `${modeName(mode)}: ${stats.settled ? `balance neto ${formatSignedAmount(stats.balance, mode)}, win rate ${rate(stats.winRate)}` : "sin resultados finalizados"}.`).join(" ")}`}>
               <div className="statistics-card-name">
                 <ProfilePhoto profile={profile} />
                 <span><strong>{profile.name}</strong><small>{sessionsLabel(count)}</small></span>
                 {(viewingHidden || rank > 0) && <span className={`statistics-position ${rank === 1 ? "is-leading" : ""}`}>{viewingHidden ? "Oculto" : `#${rank}`}</span>}
               </div>
               {summaries.map(({ mode, stats }) => <div className="statistics-card-result" key={mode}>
-                <span><ModeBadge mode={mode} /><strong className={tone(stats.balance)}>{stats.settled && stats.balance !== null ? <MotionNumber value={stats.balance} format={signed} /> : "—"}</strong></span>
+                <span><ModeBadge mode={mode} /><strong className={tone(stats.balance)}>{stats.settled && stats.balance !== null ? <MotionNumber value={stats.balance} format={value => formatSignedAmount(value, mode)} /> : "—"}</strong></span>
                 <span>Win rate<strong>{stats.winRate === null ? "—" : <MotionNumber value={stats.winRate} format={rate} />}</strong></span>
               </div>)}
               <span className="statistics-card-link">Ver perfil y sesiones <b aria-hidden="true">→</b></span>

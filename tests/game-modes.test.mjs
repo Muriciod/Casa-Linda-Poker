@@ -116,3 +116,16 @@ test('USD-origin normalized buy-in and blind metadata survive saves, reload and 
   assert.equal(response.status,200);assert.deepEqual((await response.json()).game,{...original,mode:to});
  }
 });
+
+test("public game reads expose the recorded update times without altering stored snapshots", async () => {
+  reset();
+  const originals = [game("chips", "chips"), game("cash", "cash"), game("legacy")];
+  assert.equal((await post(originals)).status, 200);
+  const response = await api.GET();
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  const { games, updatedAt } = await response.json();
+  for (const original of originals) {
+    assert.deepEqual(games.find(({ id }) => id === original.id), JSON.parse(JSON.stringify(original)));
+    assert.match(updatedAt[original.id], /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/);
+  }
+});

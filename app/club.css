@@ -328,9 +328,7 @@
 
 /* The live header echoes the patterned backs of a deck of cards. */
 @media screen {
-  .home-workbench { margin-block:18px 0; }
   .home-workbench .home-tools { margin:0; }
-  .home-workbench.occupied { display:grid; gap:18px; }
   .live-pass,.live-console {
     --table-lacquer: radial-gradient(ellipse at 95% 0%,#84364766,transparent 63%),linear-gradient(155deg,#45222d,#302027 45%,#201b20 85%);
     background:var(--table-lacquer); color:#f8efde; border:1px solid #735057; border-radius:18px;
@@ -342,7 +340,6 @@
   .pass-state i { width:7px; height:7px; border-radius:50%; background:#f28c90; box-shadow:0 0 0 3px #f58c9619; }
   .pass-name,.live-console .session-title-block h1 { color:#fff1d8; font:500 clamp(27px,6vw,46px)/1.04 Georgia,serif; letter-spacing:-.04em; overflow-wrap:anywhere; }
   .pass-facts { color:#dec9c9; font-size:.81rem; font-variant-numeric:tabular-nums; }
-  .pass-action { color:#f4ddad; display:flex; gap:10px; align-items:center; font-weight:650; font-size:.85rem; margin-top:5px; }
   .club-deck {
     position:absolute; z-index:-1; pointer-events:none; top:50%; right:clamp(17px,5%,28px);
     width:clamp(44px,13vw,70px); aspect-ratio:5/7; transform:translateY(-50%);
@@ -381,11 +378,6 @@
   .live-console .heading-actions { display:flex; margin:0; padding:9px 12px; gap:8px; background:#211b20; border-top:1px solid #a5807238; }
   .live-console .heading-actions button { flex:1; min-height:44px; }
   .home-workbench .home-tools .home-tools__links { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
-  .home-workbench .home-tools .home-tools__links button { display:flex; flex-direction:column; align-items:start; justify-content:end; padding:57px 12px 12px; min-height:134px; }
-  .home-workbench .home-tools .tool-art { inset:0 0 auto auto; width:65%; height:60px; }
-  .home-workbench .home-tools .token { width:28px; }
-  .home-workbench .home-tools .home-tools__links button::after { right:auto; left:12px; top:12px; bottom:auto; }
-  .home-workbench .home-tools .home-tools__links strong { font-size:clamp(17px,4.7vw,24px); }
   .movement-ticket { display:grid; grid-template-columns:auto minmax(0,1fr) minmax(0,auto); align-items:center; gap:9px; padding:13px; margin:12px 0; border-radius:12px; background:linear-gradient(120deg,#f6ebd4,#dfc8a5); color:#322822; }
   .movement-ticket > div { display:grid; gap:4px; overflow-wrap:anywhere; }
   .movement-ticket > div:last-child { text-align:right; border-left:1px dashed #997d61; padding-left:12px; }
@@ -399,11 +391,6 @@
   .entry-card .entry-options { margin:16px 0 0; padding:0 20px 22px; }
   .entry-card .entry-error { margin:0 20px 16px; }
   @media(min-width:900px) {
-    .home-workbench.occupied { grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); align-items:stretch; }
-    .live-pass { min-height:200px; padding-left:24px; }
-    .home-workbench .home-tools .home-tools__links button { min-height:160px; }
-    .home-workbench .home-tools .tool-art { height:78px; }
-    .home-workbench .home-tools .token { width:40px; }
     .live-console { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.05fr); }
     .page-content .live-console .metric-grid { padding:16px 20px; border-left:1px solid #c29c893a; }
     .page-content .live-console .metric.featured { border-top:0; padding-top:0; }
@@ -424,15 +411,9 @@
   .club-deck::after { animation-delay:65ms; }
   .live-console .metric.featured strong,.player-card .player-total strong { animation:club-post-amount var(--motion-count) var(--motion-ease); }
 }
-@media(hover:hover) and (prefers-reduced-motion:no-preference) {
-  .live-pass .pass-action { transition:gap 160ms ease-out; }
-  .live-pass:hover .pass-action { gap:15px; }
-}
 @media screen {
   .session-strip { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; margin:0 0 12px; }
   .session-strip .game-mode-note,.session-strip .save-state { margin:0; }
-  .home-workbench .tool-kind { display:block; color:#dfc9b9; font:650 10px/1.4 system-ui,sans-serif; letter-spacing:.08em; text-transform:uppercase; }
-  .home-workbench .home-tools .home-tools__links strong { font-size:clamp(24px,6vw,32px); }
   .live-console .metric-grid .metric:not(.featured) span { display:block; font:600 11px/1.25 system-ui,sans-serif; text-transform:none; letter-spacing:0; white-space:normal; }
   .live-console .metric-grid .duration-metric small { display:block; font-size:10px; }
   .app-shell .player-card .player-identity > strong { font:500 19px/1.2 Georgia,serif; color:#f5e4cc; }
@@ -447,4 +428,48 @@
     .app-shell .player-card .custom-link { grid-column:2; }
     .app-shell .player-card:has(.participant-edit) .movement-list { grid-column:1/-1; }
   }
+}
+
+@media screen {
+  .home-page .desk-heading { padding-block: 0 12px; }
+  .home-workbench { display: grid; gap: 16px; margin-top: 14px; }
+  .home-workbench .live-pass { min-height: 0; padding: 16px clamp(68px, 22%, 112px) 16px 16px; gap: 6px; }
+  .home-workbench .last-result { padding-inline-end: 16px; background: var(--desk-panel); border-color: var(--border); }
+  .home-workbench .pass-name { margin: 0; font-size: clamp(1.45rem, 5vw, 2.35rem); }
+  .home-workbench .pass-facts { margin: 0; line-height: 1.4; }
+  .home-workbench .live-pass .primary { margin-top: 4px; min-height: 44px; }
+  .home-workbench .pass-state { font-size: .75rem; }
+  .home-workbench .pass-state svg { width: 16px; height: 16px; }
+  .home-workbench .home-tools .home-tools__links button {
+    display: flex; flex-direction: column; align-items: start;
+    min-height: 72px; padding: 12px 9px; justify-content: center; overflow: hidden;
+  }
+  .home-workbench .home-tools .home-tools__links button::after { content: none; }
+  .home-workbench .home-tools .tool-art { inset: 0 0 0 auto; width: 38%; height: 100%; opacity: .35; }
+  .home-workbench .home-tools .token { width: 22px; }
+  .home-workbench .home-tools .home-tools__links strong { font-size: clamp(1.05rem, 3vw, 1.35rem); }
+  .home-workbench .home-tools .home-tools__links small { margin-top: 3px; line-height: 1.25; }
+  .home-page .dashboard-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .home-page .dashboard-stat { display: grid; grid-column: auto; grid-template-columns: none; }
+  .home-page .dashboard-stat > strong { grid-area: auto; text-align: start; }
+  .home-page .dashboard-stat:only-child { max-width: 17rem; grid-column: 1 / -1; }
+  .summary-export { margin-bottom: 14px; }
+  .summary-export .summary-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0; }
+  .summary-export .summary-actions > button { min-height: 44px; padding: 8px 12px; font-size: .875rem; }
+  .summary-share { grid-column: 1 / -1; }
+  .summary-links { display: flex; flex-wrap: wrap; gap: 4px 8px; margin-top: 6px; }
+  .summary-links > button { min-height: 44px; text-decoration: underline; text-underline-offset: .2em; }
+  .copy-fallback textarea { display: block; width: 100%; min-height: 8rem; padding: 12px; font-size: 1rem; }
+  @media (max-width: 900px) {
+    .mobile-nav button { font-size: clamp(.72rem, 2.9vw, .85rem); line-height: 1.15; }
+  }
+  @media (min-width: 540px) { .home-new-game { display: none; } }
+  @media (min-width: 901px) {
+    .home-workbench .live-pass { padding-block: 20px; }
+    .home-workbench .home-tools .home-tools__links button { min-height: 78px; padding-inline: 18px; }
+    .summary-export .summary-actions { display: flex; flex-wrap: wrap; }
+  }
+}
+@media print {
+  .summary-export, .summary-type-control, .profile-back { display: none !important; }
 }

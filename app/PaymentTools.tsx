@@ -2,7 +2,7 @@
 import { MotionNumber } from "./motion";
 import { useEffect, useState } from "react";
 import "./payment-tools.css";
-const money = (n: number) => n.toLocaleString("es-PY") + " Gs.";
+import { formatAmount, type GameMode } from "../lib/game-format";
 async function api(body?: unknown, gameId?: string) {
     const r = await fetch("/api/payments" + (gameId ? "?gameId=" + encodeURIComponent(gameId) : ""), body ? { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { cache: "no-store" });
     const data = await r.json().catch(() => ({}));
@@ -59,9 +59,11 @@ type Row = {
     amount: number | null;
     completed: boolean;
 };
-export default function Transfers({ gameId }: {
+export default function Transfers({ gameId, mode }: {
     gameId: string;
+    mode: GameMode;
 }) {
+    const money = (value: number) => formatAmount(value, mode);
     const [rows, setRows] = useState<Row[]>([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");

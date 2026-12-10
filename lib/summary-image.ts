@@ -1,6 +1,8 @@
+import { formatAmount, formatBlinds, formatNumber, gameMode, type GameMode } from "./game-format";
+
 /** Export presentation only. Values arrive already calculated; mode changes labels and styling, never conversion or ranking. */
 export type SummaryImagePlayer = { name: string; avatarUrl?: string; invested: number; cashOut: number | null; net: number; rebuys: number };
-export type SummaryImageData = { name: string; date: string; mode: string; gameMode: "chips" | "cash" | "temporary"; blinds: string; duration: string; legacy: boolean; players: SummaryImagePlayer[] };
+export type SummaryImageData = { name: string; date: string; gameMode: GameMode; blinds: string; duration: string; legacy: boolean; players: SummaryImagePlayer[] };
 const cashPalette = { bg: '#0c0c10', panel: '#1b1a20', white: '#f7f4f5', muted: '#aaa5b1', line: '#37323d', accent: '#a72b3a', positive: '#74ddc1', loss: '#f6ad8b', glow: '#44202c', geometry: '#9e6c7e', badge: '#291d25', badgeBorder: '#69404c', hero: '#231e27', heroBorder: '#6e4858', firstRow: '#202a29', firstBorder: '#426459', row: '#1b1a20', alternateRow: '#15151b', rowBorder: '#2b2831', avatar: '#3b303c', avatarBorder: '#62525e', suits: '#896270' };
 const chipsPalette: typeof cashPalette = { bg: '#13121a', panel: '#201e29', white: '#eeebf4', muted: '#b0aabf', line: '#3d374c', accent: '#8f7aaa', positive: '#c7b3e2', loss: '#bca7b5', glow: '#342a47', geometry: '#897699', badge: '#30293d', badgeBorder: '#665775', hero: '#292334', heroBorder: '#655575', firstRow: '#30283e', firstBorder: '#655575', row: '#24212e', alternateRow: '#1e1c27', rowBorder: '#393343', avatar: '#3f354d', avatarBorder: '#786585', suits: '#a191b4' };
 function loadImage(url?: string): Promise<HTMLImageElement | null> {
@@ -16,10 +18,11 @@ function loadImage(url?: string): Promise<HTMLImageElement | null> {
   });
 }
 export async function renderSummaryImage(data: SummaryImageData): Promise<HTMLCanvasElement> {
-  const recreational = data.gameMode === 'chips';
+  const mode = gameMode(data.gameMode);
+  const recreational = mode === 'chips';
   const palette = recreational ? chipsPalette : cashPalette;
-  const number = (n: number) => Math.round(n).toLocaleString('es-PY');
-  const amount = (n: number) => `${number(n)} ${recreational ? 'fichas' : 'Gs.'}`;
+  const number = formatNumber;
+  const amount = (value: number) => formatAmount(value, mode);
   const signed = (n: number, withUnit = true) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${withUnit ? amount(Math.abs(n)) : number(Math.abs(n))}`;
   const color = (n: number) => n > 0 ? palette.positive : n < 0 ? palette.loss : palette.muted;
   const players = [...data.players].sort((a,b) => b.net-a.net);
@@ -55,7 +58,7 @@ export async function renderSummaryImage(data: SummaryImageData): Promise<HTMLCa
   for(let x=650;x<1500;x+=90){c.beginPath();c.moveTo(x,0);c.lineTo(x-500,500);c.stroke();}c.restore();
   avatar(logo,'♠',58,54,76);
   text('CASA LINDA',155,87,28,palette.white,700);text('P O K E R   C L U B',155,117,16,palette.muted,600);
-  box(756,66,264,46,palette.badge,palette.badgeBorder,23);text(recreational ? 'FICHAS · RECREATIVO' : data.gameMode === 'cash' ? 'CASHGAME · REAL' : data.mode.toUpperCase(),888,96,17,palette.white,600,'center',240);
+  box(756,66,264,46,palette.badge,palette.badgeBorder,23);text(recreational ? 'FICHAS · RECREATIVO' : mode === 'cash' ? 'CASHGAME · REAL' : 'TEMPORAL',888,96,17,palette.white,600,'center',240);
   text('Resultados de la noche',60,207,59,palette.white,700);
   text(data.name,60,251,26,palette.muted,400,'left',610);text(data.date,1020,251,22,palette.muted,400,'right',360);
   const winner=players[0];
@@ -94,7 +97,7 @@ export async function renderSummaryImage(data: SummaryImageData): Promise<HTMLCa
   const footer=canvas.height-112;
   c.strokeStyle=palette.line;c.beginPath();c.moveTo(60,footer-28);c.lineTo(1020,footer-28);c.stroke();
   text(recreational?'Modo fichas · partida recreativa · sin valor monetario':'Capital final = cash-out   ·   Resultado neto = ganancia o pérdida',60,footer,20,palette.muted);
-  text(`Ciegas ${data.blinds}   ·   ${data.legacy?'Registro histórico':players.reduce((s,p)=>s+p.rebuys,0)+' recompras'}`,60,footer+37,20,palette.muted,400,'left',670);
+  text(`Ciegas ${formatBlinds(data.blinds, mode)}   ·   ${data.legacy?'Registro histórico':players.reduce((s,p)=>s+p.rebuys,0)+' recompras'}`,60,footer+37,20,palette.muted,400,'left',670);
   text('casalindapoker.com',1020,footer+37,22,palette.white,700,'right');
   text('♠   ♥   ♣   ♦',1020,footer-3,22,palette.suits,400,'right');
   return canvas;

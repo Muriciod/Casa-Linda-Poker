@@ -4,7 +4,7 @@ import { ensureAppSchema, runtimeBindings } from "../../../lib/app-storage";
 export async function GET(request: Request) {
   try {
     const [session, setupRequired] = await Promise.all([readAdminSession(request), adminSetupRequired()]);
-    return Response.json({ authenticated: Boolean(session), username: session?.username ?? null, setupRequired });
+    return Response.json({ authenticated: Boolean(session), username: session?.username ?? null, setupRequired }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "No se pudo comprobar el acceso" }, { status: 500 });
   }

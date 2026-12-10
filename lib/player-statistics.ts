@@ -56,6 +56,20 @@ export function buildPlayerProfiles(games: StatisticsGame[], roster: StatisticsR
   return [...profiles.values()];
 }
 
+export function profileLinkKey(profile: PlayerProfile): string {
+  if (profile.roster) return profile.key;
+  // A stored participant ID survives spelling corrections and roster linking.
+  const oldest = profile.sessions.at(-1);
+  return oldest ? `id:${oldest.player.id}` : profile.key;
+}
+
+export function findLinkedProfile(profiles: PlayerProfile[], key: string) {
+  const direct = profiles.find(profile => profile.key === key);
+  if (direct) return direct;
+  const matches = profiles.filter(profile => profile.identityKeys.includes(key));
+  return matches.length === 1 ? matches[0] : undefined;
+}
+
 export const isProfileHidden = (profile: PlayerProfile, hiddenKeys: readonly string[]) => profile.identityKeys.some(key => hiddenKeys.includes(key));
 export function sessionResult({ game, player }: PlayerSession): number | null {
   if (game.status !== "finalized") return null;

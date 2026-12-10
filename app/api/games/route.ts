@@ -22,9 +22,10 @@ async function syncChips(db: Awaited<ReturnType<typeof ensureAppSchema>>) {
 export async function GET() {
   try {
     const db = await ensureAppSchema();
-    const response = await db.prepare("SELECT data, started_at FROM poker_games UNION ALL SELECT data, started_at FROM poker_cash_games ORDER BY started_at DESC").all<{ data: string }>();
+    const response = await db.prepare("SELECT id, data, started_at, updated_at FROM poker_games UNION ALL SELECT id, data, started_at, updated_at FROM poker_cash_games ORDER BY started_at DESC").all<{ id: string; data: string; updated_at: string }>();
     const games = response.results.flatMap((row) => { try { return [JSON.parse(row.data)]; } catch { return []; } });
-    return Response.json({ games });
+    const updatedAt = Object.fromEntries(response.results.map((row) => [row.id, row.updated_at]));
+    return Response.json({ games, updatedAt }, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "No se pudo cargar el historial" }, { status: 500 });
   }
