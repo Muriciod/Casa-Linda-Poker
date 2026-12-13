@@ -1,6 +1,5 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {readFileSync} from 'node:fs';import ts from 'typescript';
-const source=readFileSync(new URL('../lib/chip-calculator.ts',import.meta.url),'utf8');
-const c=await import('data:text/javascript;base64,'+Buffer.from(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64'));
+import test from 'node:test';import assert from 'node:assert/strict';
+import { calculator as c } from './chip-test-helpers.mjs';
 const config=(extra={})=>({...structuredClone(c.COLOR_CONFIG),autoValues:false,inventory:[100,100,100,100,100],...extra});
 function exact(r){assert.equal(r.stacks.length,r.config.players);for(const row of r.stacks)assert.equal(c.monetaryValue(row,r.config),r.config.buyIn);assert.deepEqual(r.bank.map((n,i)=>n+r.stacks.reduce((s,row)=>s+row[i],0)),r.config.inventory);assert.ok(r.bank.every(n=>n>=0));}
 function payable(row,values,target){if(target===0)return true;const i=values.length-1;if(i<0)return false;for(let n=0;n<=row[i]&&n*values[i]<=target;n++)if(payable(row.slice(0,i),values.slice(0,i),target-n*values[i]))return true;return false;}
@@ -51,13 +50,13 @@ test('custom minimum allocation agrees with independent exhaustive oracle for no
 
 test('automatic color values follow buy-in, both blinds modes and inventory while manual remains fixed',()=>{
  for(const buyIn of [20000,30000,40000,100000,500000])for(const bb of [50,100])for(const players of [2,10]){
- const input=config({buyIn,bb,players,autoValues:true});let r;try{r=c.recommend(input)[0].result;}catch(e){throw Error(`${buyIn}/${bb}/${players}: ${e.message}`);}exact(r);assert.ok(r.config.chipValues.every(v=>{while(v%10===0)v/=10;return [1,2,5].includes(v);}));const b=c.blinds(input);for(const row of r.stacks){assert.ok(payable(row,r.config.chipValues,b.small)||payable(r.bank,r.config.chipValues,b.big-b.small)||r.warnings.some(w=>w.includes('cambio manual')));assert.ok(payable(row,r.config.chipValues,b.big));}assert.deepEqual(input.chipValues,c.COLOR_VALUES);
+ const input=config({buyIn,bb,players,autoValues:true});let r;try{r=c.recommend(input)[0].result;}catch(e){throw Error(`${buyIn}/${bb}/${players}: ${e.message}`);}exact(r);const b=c.blinds(input);assert.deepEqual(r.config.chipValues,[b.small,b.big,5*b.big,10*b.big,50*b.big]);for(const row of r.stacks){assert.ok(payable(row,r.config.chipValues,b.small)||payable(r.bank,r.config.chipValues,b.big-b.small)||r.warnings.some(w=>w.includes('cambio manual')));assert.ok(payable(row,r.config.chipValues,b.big));}assert.deepEqual(input.chipValues,c.COLOR_VALUES);
  }
  assert.notDeepEqual(c.recommend(config({buyIn:20000,autoValues:true}))[0].result.config.chipValues,c.COLOR_VALUES);
  assert.throws(()=>c.recommend(config({buyIn:20000,autoValues:false})),/compatibles/);
 });
 
-test('40k eight-player regression excludes 400/800/1600/4000/8000 chip values',()=>{const r=c.recommend(config({buyIn:40000,players:8,autoValues:true}))[0].result;exact(r);assert.ok(r.config.chipValues.every(v=>![400,800,1600,4000,8000].includes(v)));assert.equal(c.blinds(r.config).small,400);assert.equal(c.blinds(r.config).big,800);});
+test('40k eight-player table uses the blind ladder including 400 and 800',()=>{const r=c.recommend(config({buyIn:40000,players:8,autoValues:true}))[0].result;exact(r);assert.deepEqual(r.config.chipValues,[400,800,4000,8000,40000]);assert.equal(c.blinds(r.config).small,400);assert.equal(c.blinds(r.config).big,800);});
 
 test('only practical alternatives, including legacy minimum preferences, preserve exact stock and playable stacks',()=>{
  const inputs=[
@@ -66,16 +65,24 @@ test('only practical alternatives, including legacy minimum preferences, preserv
   config({buyIn:1000000,players:8,autoValues:false,mode:'minimum'}),
   config({buyIn:40000,players:8,autoValues:true,mode:'minimum'})
  ];
- for(const input of inputs){const before=structuredClone(input);const options=c.recommend(input);assert.deepEqual(options.map(x=>x.label),['Recomendada','Más cambio']);assert.deepEqual(input,before);
+ for(const input of inputs){const before=structuredClone(input);const options=c.recommend(input);assert.equal(options[0].label,'Recomendada');assert.deepEqual(input,before);
   for(const {result:r} of options){exact(r);assert.equal(r.config.mode,'balanced');assert.ok(r.comfort>0);const values=c.chipValues(r.config),b=c.blinds(r.config);for(const row of r.stacks){assert.ok(row.reduce((a,b)=>a+b,0)>1);assert.ok(payable(row,values,b.small)||payable(r.bank,values,b.big-b.small)||r.warnings.some(w=>w.includes('cambio manual')));assert.ok(payable(row,values,b.big));}}
-  assert.ok(options[1].result.comfort>=options[0].result.comfort);
+  for(const option of options.slice(1)){
+   assert.equal(option.label,'Mayor autonomía');
+   assert.ok(option.result.comfort>=options[0].result.comfort);
+   assert.notDeepEqual(option.result.stacks,options[0].result.stacks);
+  }
  }
 });
-test('more change increases useful intermediate chips without changing the scale or excessive whites',()=>{
+test('autonomy pays half-blind amounts with the same opening BB coverage and an operational bank',()=>{
  const options=c.recommend(config({buyIn:500000,players:6,autoValues:false}));const a=options[0].result,b=options[1].result;
  assert.deepEqual(c.chipValues(a.config),c.chipValues(b.config));assert.notDeepEqual(a.stacks,b.stacks);
  const intermediate=c.chipValues(a.config).indexOf(c.blinds(a.config).big);assert.ok(intermediate>=0);
- for(let i=0;i<a.stacks.length;i++){assert.ok(b.stacks[i][intermediate]>a.stacks[i][intermediate]);assert.ok(b.stacks[i][0]<=2);}
+ assert.ok(b.reserve&&b.bigBlindPayments>=a.bigBlindPayments);
+ for(const row of b.stacks){
+  assert.equal(row[0],2);
+  assert.ok(payable(row,c.chipValues(b.config),25000));
+ }
 });
 
 test('casino-style stacks cover exact opening bets and spread change and capital across denominations',()=>{
@@ -86,20 +93,20 @@ test('casino-style stacks cover exact opening bets and spread change and capital
  ];
  for(const input of examples){
   const cfg=config({...input,automatic:false,players:6,inventory:[80,80,80,80,80]});
-  const options=c.recommend(cfg);assert.deepEqual(options.map(x=>x.label),['Recomendada','Más cambio']);
+  const options=c.recommend(cfg);assert.deepEqual(options.map(x=>x.label),['Recomendada','Mayor autonomía']);
   const bbIndex=input.chipValues.indexOf(input.big),changeIndex=input.chipValues.indexOf(50000);
   for(const {result} of options){
    exact(result);assert.deepEqual(result.config.chipValues,input.chipValues);assert.ok(result.reserve);
    for(const row of result.stacks){
     assert.ok(row[bbIndex]>=3);assert.ok(row[changeIndex]>=2);
-    const sbIndex=input.chipValues.indexOf(input.small);assert.ok(result.bank[sbIndex]>=result.changePayments);
+    assert.ok(result.bankReport.sbExchanges>=Math.ceil(cfg.players/2));
     assert.ok(payable(row,input.chipValues,3*input.big));
     const capital=row.reduce((sum,n,i)=>sum+(input.chipValues[i]>=100000?n*input.chipValues[i]:0),0);
     assert.ok(capital>=input.buyIn*.4);assert.ok(c.count(row)<=24);
    }
   }
   if(input.buyIn===1000000)assert.ok(options[0].result.stacks.every(row=>row[4]===1));
-  assert.ok(options[1].result.stacks.reduce((n,row)=>n+row[bbIndex],0)>=options[0].result.stacks.reduce((n,row)=>n+row[bbIndex],0));
+  assert.ok(options[1].result.smallBlindDirect && options[1].result.bigBlindPayments>=5);
  }
 });
 
@@ -108,7 +115,7 @@ test('35k at 50/100 puts more 100s in every stack and leaves the 50s for change'
  const input=config({buyIn:35000,small:50,big:100,automatic:false,players:6,chipValues:[50,100,200,1000,5000],inventory:[80,80,80,80,30]});
  for(const {result:r} of c.recommend(input)){
   exact(r);assert.deepEqual(r.config.chipValues,input.chipValues);assert.ok(r.changePayments>=3);assert.ok(r.bank[0]>=r.changePayments);
-  for(const row of r.stacks){assert.ok(row[1]>3);assert.ok(row[0]<2);assert.ok(row[1]>=r.bigBlindPayments);}
+  for(const row of r.stacks){assert.ok(row[1]>3);assert.ok(row[0]<=2);assert.ok(row[1]+Math.floor(row[0]/2)>=r.bigBlindPayments);}
  }
 });
 
@@ -127,7 +134,10 @@ test('pairs of small chips fund several BBs when the exact denomination is missi
 
 test('total value cannot masquerade as repeatable disjoint BB payments',()=>{
  const input=config({buyIn:16,small:1,big:6,automatic:false,players:2,chipValues:[2,5,10,20,50],inventory:[6,6,0,0,0]});
- const r=c.calculate(input);exact(r);assert.equal(r.bigBlindPayments,1);assert.equal(r.changePayments,1);assert.equal(r.smallBlindDirect,false);
+ assert.throws(()=>c.calculate(input), /SB/);
+ // With a representable SB the same original inventory and stack still
+ // have value for two BBs, but can only fund one disjoint BB.
+ const r=c.calculate({...input,small:2});exact(r);assert.equal(r.bigBlindPayments,1);assert.equal(r.changePayments,0);assert.equal(r.smallBlindDirect,true);
  assert.ok(r.stacks.every(row=>row[0]===3&&row[1]===2));
  const stock=config({buyIn:10,small:1,big:2,automatic:false,players:2,chipValues:[1,2,5,10,25],inventory:[2,0,4,0,0]});
  const scarce=c.calculate(stock);exact(scarce);assert.equal(scarce.bigBlindPayments,0);assert.ok(scarce.warnings.some(w=>w.includes('poca cobertura')));

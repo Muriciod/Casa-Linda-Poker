@@ -1,12 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import ts from 'typescript';
-
-// Exercise the generic engine with the six-denomination reference without
-// changing either real case's fixed denomination count or persisted schema.
-const source=readFileSync(new URL('../lib/chip-calculator.ts',import.meta.url),'utf8')+'\nexport {createEngine};';
-const c=await import('data:text/javascript;base64,'+Buffer.from(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64'));
+import { calculator as c } from './chip-test-helpers.mjs';
 const config=(extra={})=>({...structuredClone(c.COLOR_CONFIG),autoValues:false,buyIn:40000,bb:100,players:7,chipValues:[100,200,500,1000,5000],inventory:[80,80,80,80,80],...extra});
 function exact(result,values=c.chipValues(result.config)){
   assert.equal(result.stacks.length,result.config.players);
@@ -48,7 +42,8 @@ test('original 49-chip regression improves its bounded-search fallback without i
   assert.ok(r.bigBlindPayments>=3);
   // Even the minimum total table allocation needs >30 chips on average here.
   assert.ok(r.warnings.some(w=>w.includes('denominaciones y existencias requieren más de 30')));
-  if(!r.optimal)assert.ok(r.warnings.some(w=>w.includes('límite de búsqueda')));
+  if(r.status==='provisional')assert.ok(r.warnings.some(w=>w.includes('límite de búsqueda')));
+  assert.equal(r.optimal,false); // A verified shortlist is not a global proof.
 });
 
 test('scarce large chips and physically unavoidable large stacks remain valid',()=>{
@@ -73,6 +68,7 @@ test('automatic values select compact practical candidates without overwriting c
     const input=config({buyIn,autoValues:true}),before=structuredClone(input);
     const r=c.recommend(input)[0].result;exact(r);assert.deepEqual(input,before);
     assert.ok(r.bigBlindPayments>=3);assert.ok(r.stacks.every(row=>c.count(row)<=30));
-    assert.ok(r.config.chipValues.every(v=>{while(v%10===0)v/=10;return [1,2,5].includes(v);}));
+    const {small,big}=c.blinds(input);
+    assert.deepEqual(r.config.chipValues,[small,big,big*5,big*10,big*50]);
   }
 });
