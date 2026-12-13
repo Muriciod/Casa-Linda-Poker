@@ -1,15 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import ts from 'typescript';
-async function moduleAt(path){const source=readFileSync(new URL(path,import.meta.url),'utf8');return import('data:text/javascript;base64,'+Buffer.from(ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText).toString('base64'));}
-const c=await moduleAt('../lib/chip-calculator.ts');
-const p=await moduleAt('../lib/chip-denomination-preferences.ts');
+import { calculator as c, preferences as p } from './chip-test-helpers.mjs';
 const base=()=>({...structuredClone(c.COLOR_CONFIG),autoValues:false,inventory:[100,100,100,100,100]});
 test('custom denominations survive buy-in, player and stack changes in both alternatives',()=>{
  for(const [buyIn,bb,players] of [[500000,50,6],[1000000,50,2],[1000000,100,6]]){
  const input={...base(),buyIn,bb,players};const before=structuredClone(input);
- const alternatives=c.recommend(input);assert.deepEqual(alternatives.map(x=>x.label),['Recomendada','Más cambio']);
+ const alternatives=c.recommend(input);assert.equal(alternatives[0].label,'Recomendada');
+ for(const other of alternatives.slice(1)){
+  assert.equal(other.label,'Mayor autonomía');
+  assert.notDeepEqual(other.result.stacks,alternatives[0].result.stacks);
+ }
  for(const {result} of alternatives){assert.deepEqual(result.config.chipValues,c.COLOR_VALUES);for(const row of result.stacks)assert.equal(c.monetaryValue(row,result.config),buyIn);assert.deepEqual(result.bank.map((n,i)=>n+result.stacks.reduce((s,row)=>s+row[i],0)),input.inventory);}
  assert.deepEqual(input,before);
  }

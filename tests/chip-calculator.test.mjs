@@ -1,10 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
-import ts from 'typescript';
-const source=readFileSync(new URL('../lib/chip-calculator.ts',import.meta.url),'utf8');
-const js=ts.transpileModule(source,{compilerOptions:{module:ts.ModuleKind.ESNext,target:ts.ScriptTarget.ES2022}}).outputText;
-const c=await import('data:text/javascript;base64,'+Buffer.from(js).toString('base64'));
+import { calculator as c } from './chip-test-helpers.mjs';
 const config=(extra={})=>({...structuredClone(c.DEFAULT_CONFIG),...extra});
 function invariants(r){assert.equal(r.stacks.length,r.config.players);for(const row of r.stacks)assert.equal(c.value(row)*r.config.pointValue,r.config.buyIn);assert.ok(r.bank.every(n=>n>=0));assert.equal(c.value(r.bank)+r.stacks.reduce((n,row)=>n+c.value(row),0),c.value(r.config.inventory));for(let i=0;i<6;i++)assert.equal(r.bank[i]+r.stacks.reduce((n,row)=>n+row[i],0),r.config.inventory[i]);}
 test('real inventory, exact 50bb and incompatible 100bb suggestion',()=>{assert.equal(c.count(c.INITIAL_INVENTORY),500);assert.deepEqual(c.blinds(config()),{small:5000,big:10000});assert.deepEqual(c.blinds(config({bb:100})),{small:2500,big:5000});assert.throws(()=>c.calculate(config({bb:100})),/×100/);invariants(c.calculate(config({bb:100,pointValue:100})));});
