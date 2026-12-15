@@ -9,3 +9,7 @@ Una app para organizar nuestras partidas de póker entre amigos. La usamos para 
 También podés consultar el historial, ver tu balance y repartir el pozo cuando hay varios all-ins.
 
 [Entrar a Casa Linda Poker](https://casalindapoker.com)
+
+## Cómo funciona por dentro
+
+La interfaz está hecha con React y TypeScript. Los repartos de fichas se calculan en tu navegador. Cuando un administrador guarda una partida, el servidor la registra en Cloudflare D1 para que después aparezca en el historial.
